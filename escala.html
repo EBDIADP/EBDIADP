@@ -26,27 +26,20 @@ header b{font:600 19px/1.2 Outfit,Figtree,system-ui,sans-serif;display:block}hea
 .filters select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%;min-width:0;flex:1 1 180px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
 .cal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.cal-head h2{flex:1;margin:0;font:600 20px/1.2 Outfit,Figtree,sans-serif;text-transform:capitalize}
+.cal-head h2{flex:1;margin:0;font:600 20px/1.2 Outfit,Figtree,sans-serif}
 .ib{border:1px solid var(--line);background:var(--soft);border-radius:10px;min-width:40px;height:40px;cursor:pointer;font-size:18px;padding:0 12px}
 .ib.t{font-size:14px;font-weight:500}
-.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.dow span{text-align:center;color:var(--muted);font-size:12px;font-weight:500;padding:4px 0}
-.day{min-height:78px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:6px;text-align:left;display:flex;flex-direction:column;gap:4px;overflow:hidden;cursor:default}
-.day.empty{border:0;background:transparent}
-.day .n{font-size:13px;font-weight:500;color:var(--muted)}
-.day.has{background:var(--surface);cursor:pointer}.day.has:hover{border-color:var(--amber)}
-.day.today .n{background:var(--brand);color:var(--onbrand);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 5px;align-self:flex-start}
-.day.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
-.chip{display:block;font-size:11px;line-height:1.25;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 28%,var(--surface));border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.more{font-size:11px;color:var(--muted)}
-.dots{display:none;gap:3px;flex-wrap:wrap}.dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 2px 0;font-size:13px;color:var(--muted)}
+.doms{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
+.dom{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:12px}
+.dom.now{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.dom header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
+.dom header b{font-weight:600}
+.tag{background:var(--brand);color:var(--onbrand);font-size:11px;font-weight:500;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.dom .vazio{padding:2px 2px 4px;margin:0;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 2px 0;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;background:var(--c)}
-.list h3{margin:22px 0 8px;font-size:15px;text-transform:capitalize;color:var(--muted);font-weight:500}
-.list .mes{margin:22px 0 0;font:600 18px/1.2 Outfit,Figtree,sans-serif;text-transform:capitalize}
-.aula{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.aula{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .aula b{display:block}.aula span{display:block}.aula small{color:var(--muted);font-size:14px}
-.dia.flash .aula{border-color:var(--amber)}
 .vazio{color:var(--muted);padding:18px 4px}
 .skel{height:300px;border-radius:18px;background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.skel{animation:none}}
@@ -54,8 +47,9 @@ header b{font:600 19px/1.2 Outfit,Figtree,system-ui,sans-serif;display:block}hea
 .err button{margin-top:8px;border:0;background:var(--brand);color:var(--onbrand);border-radius:10px;padding:10px 16px;cursor:pointer}
 /* organograma */
 .treewrap{overflow-x:auto;padding:4px 0 16px}
+.tree{min-width:calc(var(--n,5)*190px)}
 .tree ul{list-style:none;margin:0;padding:22px 0 0;position:relative;display:flex;justify-content:center}
-.tree li{position:relative;padding:22px 8px 0;text-align:center}
+.tree li{position:relative;padding:22px 8px 0;text-align:center;flex:1 1 0;min-width:0}
 .tree>ul{padding-top:0}.tree>ul>li{padding-top:0}
 .tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid var(--line)}
 .tree li::after{right:auto;left:50%;border-left:2px solid var(--line)}
@@ -65,24 +59,24 @@ header b{font:600 19px/1.2 Outfit,Figtree,system-ui,sans-serif;display:block}hea
 .tree li:only-child::before,.tree li:only-child::after{display:none}
 .tree ul ul::before{content:"";position:absolute;top:0;left:50%;border-left:2px solid var(--line);height:22px}
 .tree>ul>li::before,.tree>ul>li::after{display:none}
-.node{display:inline-block;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;width:228px;vertical-align:top}
-.node.root{background:var(--brand);color:var(--onbrand);border-color:var(--brand);text-align:center;width:auto;min-width:240px}
+.node{display:block;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;width:100%}
+.node.root{display:inline-block;background:var(--brand);color:var(--onbrand);border-color:var(--brand);text-align:center;width:auto;min-width:240px}
 .node.root small{display:block;opacity:.8}
 .node h3{margin:0 0 8px;font:600 16px/1.2 Outfit,Figtree,sans-serif;padding-left:10px;border-left:4px solid var(--c)}
 .node dl{margin:0;display:grid;gap:7px}.node dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.node dd{margin:0;font-size:14px}
 .nd{color:var(--muted)}
-@media(max-width:899px){
+@media(max-width:999px){
+ .tree{min-width:0}
  .tree ul{display:block;padding-top:0}
  .tree ul ul{margin:10px 0 0 12px;padding-left:16px;border-left:2px solid var(--line)}
  .tree ul ul::before{display:none}
- .tree li{padding:0;text-align:left;margin-top:10px}
+ .tree li{padding:0;text-align:left;margin-top:10px;flex:none}
  .tree li::before,.tree li::after{display:none}
  .node,.node.root{width:100%;min-width:0}
 }
 @media(max-width:699px){
- .day{min-height:54px;padding:4px;align-items:center;gap:3px}
- .chip,.more{display:none}.dots{display:flex;justify-content:center}
  .card{padding:10px}
+ .doms{grid-template-columns:1fr}
 }
 footer{color:var(--muted);font-size:13px;margin-top:26px}
 </style>
@@ -115,26 +109,24 @@ function filtros(){
   +'<select id="fP" aria-label="Filtrar por professor(a)"><option value="">Todos os professores</option>'+profs.map(p=>'<option value="'+esc(p)+'"'+(p===fP?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select>';
  $('#fT').onchange=e=>{fT=e.target.value;sel='';draw()};$('#fP').onchange=e=>{fP=e.target.value;sel='';draw()};
 }
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const aulaHtml=a=>'<article class="aula" style="--c:'+cor(a.turma)+'"><div><b>'+esc(turmaNome(a.turma))+'</b>'+(a.tema?'<span>'+esc(a.tema)+'</span>':'')+'<small>Professor(a): '+(a.prof?esc(a.prof):'a definir')+'</small></div></article>';
 function calendario(){
  const A=lista(),por={};A.forEach(a=>(por[a.data]=por[a.data]||[]).push(a));
- const ini=new Date(ym.y,ym.m,1).getDay(),dias=new Date(ym.y,ym.m+1,0).getDate(),hj=hojeS();
- let cells='';for(let i=0;i<ini;i++)cells+='<span class="day empty"></span>';
- for(let d=1;d<=dias;d++){const k=ymd(ym.y,ym.m,d),L=por[k]||[],has=L.length>0;
-  cells+='<'+(has?'button type="button" data-d="'+k+'" aria-label="'+esc(fmtDia(k))+': '+L.length+' aula(s)"':'span')+' class="day'+(has?' has':'')+(k===hj?' today':'')+(k===sel?' sel':'')+'"><span class="n">'+d+'</span>'
-   +L.slice(0,3).map(a=>'<span class="chip" style="--c:'+cor(a.turma)+'">'+esc(turmaNome(a.turma))+(a.prof?' · '+esc(a.prof):'')+'</span>').join('')+(L.length>3?'<span class="more">+'+(L.length-3)+'</span>':'')
-   +(has?'<span class="dots">'+L.map(a=>'<i style="--c:'+cor(a.turma)+'"></i>').join('')+'</span>':'')+'</'+(has?'button':'span')+'>'}
- const doMes=Object.keys(por).filter(k=>k.startsWith(ym.y+'-'+pad(ym.m+1)+'-')).sort();
- const grupos=doMes.map(k=>'<section class="dia" id="g-'+k+'"><h3>'+esc(fmtDia(k))+'</h3>'+por[k].map(a=>'<article class="aula" style="--c:'+cor(a.turma)+'"><div><b>'+esc(turmaNome(a.turma))+'</b>'+(a.tema?'<span>'+esc(a.tema)+'</span>':'')+'<small>Professor(a): '+(a.prof?esc(a.prof):'a definir')+'</small></div></article>').join('')+'</section>').join('');
- return '<div class="card"><div class="cal-head"><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><h2>'+MES[ym.m]+' de '+ym.y+'</h2><button class="ib" data-nav="1" aria-label="Próximo mês">›</button><button class="ib t" data-nav="0">Hoje</button></div>'
-  +'<div class="dow">'+DIAS.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="grid">'+cells+'</div>'
-  +'<div class="legend">'+D.turmas.map(t=>'<span><i style="--c:'+cor(t.id)+'"></i>'+esc(t.nome)+'</span>').join('')+'</div></div>'
-  +'<div class="list"><p class="mes">Aulas de '+MES[ym.m]+'</p>'+(grupos||'<p class="vazio">Nenhuma aula agendada neste mês'+(fT||fP?' para este filtro':'')+'.</p>')+'</div>';
+ const pref=ym.y+'-'+pad(ym.m+1)+'-',dias=new Date(ym.y,ym.m+1,0).getDate(),hj=hojeS(),set=new Set(Object.keys(por).filter(k=>k.startsWith(pref)));
+ if(!fT&&!fP)for(let d=1;d<=dias;d++)if(new Date(ym.y,ym.m,d).getDay()===0)set.add(ymd(ym.y,ym.m,d));
+ const datas=[...set].sort(),prox=datas.find(k=>k>=hj);
+ const cards=datas.map(k=>{const L=por[k]||[],tag=k===hj?'Hoje':k===prox?'Próximo':'';
+  return '<article class="dom'+(tag?' now':'')+'"><header><b>'+esc(cap(fmtDia(k)))+'</b>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</header>'+(L.length?L.map(aulaHtml).join(''):'<p class="vazio">Sem aulas agendadas</p>')+'</article>'}).join('');
+ return '<div class="card"><div class="cal-head"><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><h2>'+cap(MES[ym.m])+' de '+ym.y+'</h2><button class="ib" data-nav="1" aria-label="Próximo mês">›</button><button class="ib t" data-nav="0">Hoje</button></div>'
+  +(cards?'<div class="doms">'+cards+'</div>':'<p class="vazio">Nenhuma aula agendada neste mês'+(fT||fP?' para este filtro':'')+'.</p>')
+  +'<div class="legend">'+D.turmas.map(t=>'<span><i style="--c:'+cor(t.id)+'"></i>'+esc(t.nome)+'</span>').join('')+'</div></div>';
 }
 function organograma(){
  const dd=(l,v)=>'<div><dt>'+l+'</dt><dd>'+(v?esc(v):'<span class="nd">A definir</span>')+'</dd></div>';
  const nos=D.turmas.map(t=>'<li><div class="node" style="--c:'+cor(t.id)+'"><h3>'+esc(t.nome)+'</h3><dl>'+dd('Líder',t.lider1)+(t.lider2?dd('2º líder',t.lider2):'')+dd('Secretário(a)',t.sec1)+(t.sec2?dd('2º secretário(a)',t.sec2):'')
   +(t.professores.length?'<div><dt>Professores</dt><dd>'+t.professores.map(esc).join('<br>')+'</dd></div>':'')+'</dl></div></li>').join('');
- return '<div class="card"><div class="treewrap"><div class="tree"><ul><li><div class="node root"><b>Escola Bíblica Dominical</b><small>EBD IADP</small></div><ul>'+nos+'</ul></li></ul></div></div></div>';
+ return '<div class="card"><div class="treewrap"><div class="tree" style="--n:'+D.turmas.length+'"><ul><li><div class="node root"><b>Escola Bíblica Dominical</b><small>EBD IADP</small></div><ul>'+nos+'</ul></li></ul></div></div></div>';
 }
 function draw(){
  if(!D)return;
@@ -156,7 +148,6 @@ async function carregar(){
 document.addEventListener('click',e=>{
  const t=e.target.closest('.tabs button');if(t){view=t.dataset.view;history.replaceState(null,'','#'+view);draw();return}
  const n=e.target.closest('[data-nav]');if(n){const v=+n.dataset.nav;if(v===0){const d=new Date();ym={y:d.getFullYear(),m:d.getMonth()}}else{const d=new Date(ym.y,ym.m+v,1);ym={y:d.getFullYear(),m:d.getMonth()}}sel='';draw();return}
- const d=e.target.closest('.day.has');if(d){sel=d.dataset.d;draw();const g=document.getElementById('g-'+sel);if(g){g.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});g.classList.add('flash');setTimeout(()=>g.classList.remove('flash'),1600)}}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&Date.now()-ultimo>60000)carregar()});
 carregar();
