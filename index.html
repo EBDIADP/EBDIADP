@@ -1092,7 +1092,7 @@ function sheetsImportHtml(){
   +(sheetsPreview?'<p class="sub">Aulas repetidas para a mesma turma e data serão ignoradas. Nenhuma chamada existente será alterada.</p>':'')+'</div>'
 }
 function autorizarMensagemSheets(msg){sheetsBusy=false;sheetsMessage=msg;render()}
-function assinaturaSheets(preview){return preview.rows.filter(x=>x.status==='ready'||x.status==='warning').map(x=>x.aula.data+'|'+x.aula.turma+'|'+x.aula.tema+'|'+x.aula.prof).join('\n')}
+function assinaturaSheets(preview){return preview.rows.filter(x=>x.status==='ready'||x.status==='warning').map(x=>x.aula.data+'|'+x.aula.turma+'|'+x.aula.tema+'|'+x.aula.prof+'|'+x.avisos.join(';')).join('\n')}
 function novoIdAulaSheets(i){return window.crypto?.randomUUID?crypto.randomUUID():uid()+uid()+Date.now().toString(36)+i.toString(36)}
 async function confirmarImportacaoSheets(){
  if(!podeAgendar()||!sheetsPreview||sheetsBusy)return;
