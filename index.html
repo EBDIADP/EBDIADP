@@ -435,6 +435,25 @@ details.hist-more .menu{top:auto;bottom:40px;z-index:30}
  body.print-ficha #ficha .noprint,body.print-ficha #ficha [data-fclose],body.print-ficha #ficha [data-ftodas]{display:none!important}
  body.print-ficha #ficha .kv{break-inside:avoid}
 }
+/* Importação de agenda por arquivo CSV */
+.agenda-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.agenda-actions button{width:100%;margin:0!important}
+.agenda-file-import{border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.agenda-file-import h2{margin-bottom:6px}
+ .file-input-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.file-message{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);overflow-wrap:anywhere}
+.file-summary{display:grid;gap:3px;margin:12px 0;padding:12px;border-radius:12px;background:var(--soft);overflow-wrap:anywhere}
+.file-summary span{font-size:14px;color:var(--muted)}
+.file-row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.file-row:first-child{border-top:1px solid var(--line)}
+.file-row span{overflow-wrap:anywhere}
+.file-row.error b{color:var(--bad)}
+.file-row.skip b{color:var(--muted)}
+.file-row.warning b{color:var(--accent)}
+@media(max-width:600px){
+ .agenda-actions{grid-template-columns:1fr}
+ .file-row{grid-template-columns:58px minmax(0,1fr);gap:8px}
+}
 </style>
 </head>
 <body>
@@ -499,6 +518,7 @@ if(!S.usuarios)S.usuarios=[];
 if(!S.aulas)S.aulas=[];
 }
 let saveErr=false,mut=0;
+let fileImportOpen=false,fileImportBusy=false,fileImportMessage='',fileImportPreview=null;
 const TAB=['turmas','aulas','avisos','chamadas'];
 function snapAll(){const m={turmas:{},aulas:{},avisos:{},chamadas:{}};
  S.turmas.forEach(t=>m.turmas[t.id]=JSON.stringify(t));S.aulas.forEach(x=>m.aulas[x.id]=JSON.stringify(x));S.avisos.forEach(x=>m.avisos[x.id]=JSON.stringify(x));
@@ -934,14 +954,130 @@ function vAgenda(){
  +'<label for="gd">Data</label><div class="date-box"><input id="gd" type="date" value="'+dateKey+'"></div><p class="sub">'+(ehGestor()?'Você pode agendar em qualquer data.':'Aulas só podem ser agendadas aos domingos.')+'</p>'
  +'<label for="gp">Professor(a)</label><select id="gp"><option value="">A definir</option>'+P.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'</select>'
  +'<p class="sub">'+(P.length?'Só aparecem aqui os alunos marcados como professor(a) no Cadastro.':'Nenhum professor cadastrado ainda. Marque "também é professor(a)" no Cadastro de aluno para ele aparecer aqui.')+'</p>'
- +'<label for="gm">Tema da aula</label><input id="gm"><label for="gtp">Tópicos (opcional)</label><textarea id="gtp" placeholder="Um tópico por linha"></textarea><button class="btn" id="addG">Agendar aula</button></div>':'');
+ +'<label for="gm">Tema da aula</label><input id="gm"><label for="gtp">Tópicos (opcional)</label><textarea id="gtp" placeholder="Um tópico por linha"></textarea><div class="agenda-actions"><button class="btn" id="addG">Agendar aula</button><button type="button" class="tg" id="openFileImport">Importar arquivo CSV</button></div></div>':'');
   const grp=(t,ehOrf)=>{const aulas=S.aulas.filter(x=>(ehOrf?!turma(x.turma):x.turma===t.id)&&minha(x)),
    pr=aulas.filter(x=>x.data>=hoje).sort((a,b)=>a.data.localeCompare(b.data)),an=aulas.filter(x=>x.data<hoje&&!S.pres[aulaKey(x)]).sort((a,b)=>b.data.localeCompare(a.data));
    if(ehProf()&&!aulas.length||ehOrf&&!aulas.length)return '';
    return '<div class="sec"><h2>'+esc(t.nome)+'</h2><div class="list">'+(pr.length?pr.map(card).join(''):'<div class="item sub">Nenhuma aula agendada.</div>')
     +(an.length?'<details class="dt"'+(an.some(x=>x.id===editG||x.id===delG)?' open':'')+'><summary><span><b style="font-size:16px">Aulas passadas sem chamada ('+an.length+')</b></span></summary>'+an.map(card).join('')+'</details>':'')+'</div></div>'};
   const grupos=TV().map(t=>grp(t,false)).join('')+grp({nome:'Turma removida'},true);
- return form+'<div class="sec"><h2>Agenda de aulas</h2><p class="sub">Separada por turma.</p>'+(ehEquipe()?'<p class="sub">'+(minhaT()?'Você vê apenas as aulas '+(me.turmaIds.length>1?'das suas turmas.':'da sua turma.'):semTurma)+'</p>':'')+(ehProf()?'<p class="sub">'+(meuAluno()?'Você vê apenas as aulas em que é o(a) professor(a).':'Seu usuário ainda não está vinculado a um aluno(a) professor(a). Peça ao administrador para fazer o vínculo em Gerenciar › Usuários.')+'</p>':'')+'</div>'+(grupos||'<div class="sec"><div class="list"><div class="item sub">Nenhuma aula agendada.</div></div></div>');
+ return form+agendaFileImportHtml()+'<div class="sec"><h2>Agenda de aulas</h2><p class="sub">Separada por turma.</p>'+(ehEquipe()?'<p class="sub">'+(minhaT()?'Você vê apenas as aulas '+(me.turmaIds.length>1?'das suas turmas.':'da sua turma.'):semTurma)+'</p>':'')+(ehProf()?'<p class="sub">'+(meuAluno()?'Você vê apenas as aulas em que é o(a) professor(a).':'Seu usuário ainda não está vinculado a um aluno(a) professor(a). Peça ao administrador para fazer o vínculo em Gerenciar › Usuários.')+'</p>':'')+'</div>'+(grupos||'<div class="sec"><div class="list"><div class="item sub">Nenhuma aula agendada.</div></div></div>');
+}
+
+function abrirImportacaoArquivo(){
+ if(!podeAgendar())return;
+ fileImportOpen=true;fileImportPreview=null;fileImportMessage='';render()
+}
+function lerTextoCsv(file){
+ if(file.text)return file.text();
+ return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(new Error('Não foi possível ler o arquivo.'));r.readAsText(file,'UTF-8')})
+}
+function contarSeparadorCsv(linha,sep){
+ let n=0,aspas=false;
+ for(let i=0;i<linha.length;i++){if(linha[i]==='"'){if(aspas&&linha[i+1]==='"'){i++;continue}aspas=!aspas}else if(linha[i]===sep&&!aspas)n++}
+ return n
+}
+function separarCsv(texto){
+ texto=String(texto||'').replace(/^\uFEFF/,'');
+ const primeira=texto.split(/\r?\n/,1)[0]||'',sep=contarSeparadorCsv(primeira,';')>contarSeparadorCsv(primeira,',')?';':',';
+ const linhas=[],linha=[];let campo='',aspas=false;
+ for(let i=0;i<texto.length;i++){
+  const c=texto[i];
+  if(aspas){if(c==='"'&&texto[i+1]==='"'){campo+='"';i++}else if(c==='"')aspas=false;else campo+=c}
+  else if(c==='"'&&!campo)aspas=true;
+  else if(c===sep){linha.push(campo);campo=''}
+  else if(c==='\n'||c==='\r'){linha.push(campo);campo='';if(linha.some(v=>String(v).trim()))linhas.push(linha.splice(0));if(c==='\r'&&texto[i+1]==='\n')i++}
+  else campo+=c
+ }
+ if(campo||linha.length){linha.push(campo);linhas.push(linha)}
+ return linhas
+}
+async function lerArquivoAgenda(file){
+ if(!podeAgendar()||!fileImportOpen||fileImportBusy)return;
+ if(!file||!file.name.toLowerCase().endsWith('.csv')){fileImportMessage='Selecione um arquivo .csv exportado da planilha.';render();return}
+ if(file.size>2*1024*1024){fileImportMessage='O arquivo é maior que 2 MB. Exporte somente as aulas que deseja importar.';render();return}
+ fileImportBusy=true;fileImportMessage='Lendo arquivo CSV…';fileImportPreview=null;render();
+ try{
+  const texto=await lerTextoCsv(file),linhas=separarCsv(texto);
+  if(linhas.length>501)throw new Error('O arquivo tem mais de 500 aulas. Divida a importação em arquivos menores.');
+  if(!linhas.length)throw new Error('O arquivo está vazio.');
+  fileImportPreview=validarLinhasCsv(linhas);fileImportPreview.fileName=file.name;fileImportMessage=''
+ }catch(e){fileImportPreview=null;fileImportMessage='Falha ao ler o arquivo: '+(e.message||'confira o formato CSV e os cabeçalhos.')}
+ finally{fileImportBusy=false;render()}
+}
+const normalizaCabecalhoCsv=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function dataPlanilhaCsv(valor){
+ const s=String(valor||'').trim();let y,m,d,a;
+ if((a=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))){y=+a[1];m=+a[2];d=+a[3]}
+ else if((a=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))){d=+a[1];m=+a[2];y=+a[3]}
+ else return '';
+ const dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return '';
+ return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')
+}
+function validarLinhasCsv(linhas){
+ const cab=(linhas[0]||[]).map(normalizaCabecalhoCsv),col={
+  data:cab.findIndex(x=>['data','dia','dataaula','datadaaula'].includes(x)),
+  turma:cab.findIndex(x=>['turma','classe'].includes(x)),
+  tema:cab.findIndex(x=>['tema','assunto'].includes(x)),
+  prof:cab.findIndex(x=>['professor','professora'].includes(x)),
+  topicos:cab.findIndex(x=>['topico','topicos','conteudo','conteudoaula'].includes(x))
+ };
+ const faltam=['data','turma','tema'].filter(k=>col[k]<0);
+ if(faltam.length)throw new Error('Cabeçalhos obrigatórios não encontrados: Data, Turma e Tema. Use esses nomes na primeira linha.');
+ const ocupadas=new Set(S.aulas.map(x=>x.data+'|'+x.turma)),rows=[];
+ for(let i=1;i<linhas.length;i++){
+  const row=linhas[i]||[];if(!row.some(v=>String(v||'').trim()))continue;
+  const data=dataPlanilhaCsv(row[col.data]),nomeTurma=String(row[col.turma]||'').trim(),tema=String(row[col.tema]||'').trim(),nomeProf=col.prof<0?'':String(row[col.prof]||'').trim(),topicos=col.topicos<0?'':String(row[col.topicos]||'').trim(),erros=[];
+  const t=S.turmas.find(x=>normalizaCabecalhoCsv(x.nome)===normalizaCabecalhoCsv(nomeTurma));
+  if(!data)erros.push('Data inválida; use DD/MM/AAAA ou AAAA-MM-DD');
+  if(!nomeTurma||!t)erros.push('Turma não encontrada');
+  else if(!tOk(t.id))erros.push('Sem acesso a esta turma');
+  if(!tema)erros.push('Tema vazio');
+  if(data&&!dom(data)&&!ehGestor())erros.push('A data precisa cair em um domingo');
+  let professor='';
+  if(nomeProf&&normalizaCabecalhoCsv(nomeProf)!=='adefinir'){
+   professor=profs().find(x=>normalizaCabecalhoCsv(x)===normalizaCabecalhoCsv(nomeProf))||'';
+   if(!professor)erros.push('Professor não encontrado no cadastro');
+  }
+  const chave=data&&t?data+'|'+t.id:'',jaExiste=!!chave&&ocupadas.has(chave),avisos=[];
+  if(!erros.length&&jaExiste)avisos.push(S.pres[chave]?'Aula já existe e tem chamada; será mantida':'Aula já existe; será mantida');
+  if(!erros.length&&!jaExiste&&professor&&S.aulas.some(x=>x.data===data&&x.prof===professor&&x.turma!==t.id))avisos.push('Professor já está escalado em outra turma nesta data');
+  let status=erros.length?'error':jaExiste?'skip':avisos.length?'warning':'ready';
+  if(!erros.length&&!jaExiste)ocupadas.add(chave);
+  rows.push({linha:i+1,status,erros,avisos,aula:!erros.length&&!jaExiste?{turma:t.id,data,prof:professor,tema,topicos}:null})
+ }
+ return {rows,source:linhas}
+}
+function agendaFileImportHtml(){
+ if(!fileImportOpen)return '';
+ const ok=fileImportPreview?fileImportPreview.rows.filter(x=>x.status==='ready'||x.status==='warning').length:0;
+ const skips=fileImportPreview?fileImportPreview.rows.filter(x=>x.status==='skip').length:0,erros=fileImportPreview?fileImportPreview.rows.filter(x=>x.status==='error').length:0;
+ const resumo=fileImportPreview?'<div class="file-summary"><b>'+esc(fileImportPreview.fileName)+'</b><span>'+ok+' pronta(s) para importar · '+skips+' duplicata(s) ignorada(s) · '+erros+' com erro</span></div>':'';
+ const detalhe=fileImportPreview?fileImportPreview.rows.slice(0,30).map(x=>'<div class="file-row '+x.status+'"><b>Linha '+x.linha+'</b><span>'+esc(x.aula?fmtD(x.aula.data)+' · '+turma(x.aula.turma).nome+' · '+x.aula.tema:(x.erros.concat(x.avisos).join('; ')||'Não importada'))+'</span></div>').join('')+(fileImportPreview.rows.length>30?'<p class="sub">Exibindo 30 de '+fileImportPreview.rows.length+' linhas.</p>':''):'';
+ return '<div class="sec agenda-file-import"><h2>Importar arquivo da planilha</h2><p class="sub">Exporte a aba da planilha como CSV e selecione o arquivo aqui. O sistema mostra uma prévia antes de gravar.</p><p class="sub">Colunas: Data, Turma e Tema; Professor e Tópicos são opcionais. Limite: 500 aulas por arquivo.</p>'
+  +(fileImportMessage?'<p class="file-message" role="status">'+esc(fileImportMessage)+'</p>':'')+resumo+detalhe
+  +'<label class="btn" for="agendaCsvFile" style="display:inline-block">Escolher arquivo CSV</label><input id="agendaCsvFile" type="file" accept=".csv,text/csv" class="file-input-hidden"'+(fileImportBusy?' disabled':'')+'>'
+  +(fileImportPreview?'<div class="agenda-actions"><button type="button" class="btn" id="confirmFileImport"'+(!ok||fileImportBusy?' disabled':'')+'>Importar '+ok+' aula(s)</button><button type="button" class="tg" id="cancelFileImport"'+(fileImportBusy?' disabled':'')+'>Cancelar</button></div>':'<div class="agenda-actions"><button type="button" class="tg" id="cancelFileImport"'+(fileImportBusy?' disabled':'')+'>Cancelar</button></div>')
+  +(fileImportPreview?'<p class="sub">Aulas repetidas para a mesma turma e data serão ignoradas. Nenhuma chamada existente será alterada.</p>':'')+'</div>'
+}
+function assinaturaImportacao(preview){return preview.rows.filter(x=>x.status==='ready'||x.status==='warning').map(x=>x.aula.data+'|'+x.aula.turma+'|'+x.aula.tema+'|'+x.aula.prof+'|'+x.avisos.join(';')).join('\n')}
+function novoIdAulaImportacao(i){return window.crypto?.randomUUID?crypto.randomUUID():uid()+uid()+Date.now().toString(36)+i.toString(36)}
+async function confirmarImportacaoArquivo(){
+ if(!podeAgendar()||!fileImportPreview||fileImportBusy)return;
+ const ass=assinaturaImportacao(fileImportPreview);if(!ass)return;
+ fileImportBusy=true;fileImportMessage='Conferindo a agenda atual…';render();
+ try{
+  if(pend){await fila;if(saveErr)throw new Error('Há alterações pendentes. Aguarde o salvamento e tente novamente.')}
+  await pull();
+  const atual=validarLinhasCsv(fileImportPreview.source),assAtual=assinaturaImportacao(atual);
+  if(assAtual!==ass){fileImportPreview=atual;fileImportBusy=false;fileImportMessage='A agenda mudou desde a prévia. Confira os conflitos atualizados antes de confirmar.';render();return}
+  const novas=atual.rows.filter(x=>x.status==='ready'||x.status==='warning').map((x,i)=>({...x.aula,id:novoIdAulaImportacao(i)}));
+  if(!novas.length)throw new Error('Não há aulas válidas para importar.');
+  const {error}=await sb.from('aulas').upsert(novas.map(x=>({id:x.id,dados:x})));
+  if(error)throw error;
+  mut++;novas.forEach(x=>{S.aulas.push(x);remoto.aulas[x.id]=JSON.stringify(x)});
+  fileImportOpen=false;fileImportBusy=false;fileImportPreview=null;fileImportMessage='';toast(novas.length+' aula(s) importada(s)');render()
+ }catch(e){fileImportBusy=false;fileImportMessage='Não foi possível importar: '+(e.message||'verifique sua permissão e tente novamente.');render()}
 }
 
 // Atualização automática dos dados: a cada 60 s, só com o app visível, online e sem ninguém digitando ou com algo por salvar.
@@ -949,7 +1085,7 @@ function vAgenda(){
 let atualizando=false;
 const VIEWS_LIVRES=['painel','chamada','registro','faltas','relatorio','turmas','alunos','inscricoes','professores','auditoria'];
 const ocupado=()=>{const ae=document.activeElement;
- if(!me||pend||saveErr||selA||work||workH.size||editA||editT||editH||editV||editG||editU||delV||delA||delG||delH||delT||delU)return true;
+ if(!me||pend||saveErr||fileImportBusy||selA||work||workH.size||editA||editT||editH||editV||editG||editU||delV||delA||delG||delH||delT||delU)return true;
  if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return true;
  return [...document.querySelectorAll('#app input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=button]),#app textarea')].some(el=>el.value&&el.value.trim())};
 async function atualizaAuto(){
@@ -1182,7 +1318,10 @@ $('#app').addEventListener('click',e=>{
  const tg=e.target.closest('[data-tg]');
  if(tg){const al=S.turmas.flatMap(t=>t.alunos).find(x=>x.id===tg.dataset.tg);if(al&&!ehProf()&&alOk(al.id)){al.ativo=al.ativo===false;work=null;save();render()}return}
  const id=e.target.id;
- if(id==='salvar'){const A=S.aulas.find(x=>x.id===selA);if(!A||!minha(A))return;const key=aulaKey(A);
+ if(id==='openFileImport'){abrirImportacaoArquivo();return}
+ if(id==='cancelFileImport'){fileImportOpen=false;fileImportBusy=false;fileImportPreview=null;fileImportMessage='';render();return}
+ if(id==='confirmFileImport'){await confirmarImportacaoArquivo();return}
+ if(id==='salvar'{const A=S.aulas.find(x=>x.id===selA);if(!A||!minha(A))return;const key=aulaKey(A);
   S.pres[key]=[...work];S.extras[key]={biblias:Math.max(0,+$('#xb').value||0),oferta:Math.max(0,+$('#xo').value||0),visitantes:Math.max(0,+$('#xv').value||0),clima:$('#xc').value,tema:A.tema,prof:A.prof,topicos:A.topicos||'',just:jOnly(workJ,work)};
   selA='';work=null;workJ={};save();toast('Chamada salva');view='registro';render();scrollTo(0,0)}
  if(id==='addT'){if(!ehGestor())return;const n=$('#tn').value.trim();if(!n){toast('Informe o nome da turma');return}
@@ -1198,7 +1337,8 @@ $('#app').addEventListener('click',e=>{
  if(id==='addV'){if(soLeitura()||(ehEquipe()&&!me.turmaIds.length))return;const vt=unicaT()?me.turmaIds[0]:$('#vs').value;if(ehEquipe()&&!tOk(vt)){toast('Escolha a turma do aviso');return}const t=$('#vt').value.trim(),x=$('#vx').value.trim();if(!t||!x){toast('Preencha título e mensagem');return}
   S.avisos.push({id:uid(),titulo:t,texto:x,turma:vt,data:ymd(new Date())});save();toast('Aviso publicado');render()}
 });
-$('#app').addEventListener('change',e=>{
+$('#app').addEventListener('change',async e=>{
+  if(e.target.id==='agendaCsvFile'){const f=e.target.files&&e.target.files[0];if(f)await lerArquivoAgenda(f);e.target.value='';return}
  if(e.target.id==='rf'){regF=e.target.value;render()}
  if(e.target.id==='eup'){const l=e.target.value==='lider'||e.target.value==='secretario';$('#eutw').hidden=!l}
  if(e.target.id==='as'){const tt=turma(e.target.value);$('#afw').hidden=!tt;$('#rsp').hidden=!(tt&&tt.exigeResp);$('#apw').hidden=!!(tt&&tt.semProf);$('#atw').hidden=!!(tt&&tt.semProf);$('#abw').hidden=semBat(tt)}
@@ -1499,6 +1639,7 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
  try{await Promise.all([pull(),me.perfil==='admin'?pullUsers():null,pullIns()]);if(me.perfil==='admin')avisaNovas();else avisaAulas();avisaIns();const ae=document.activeElement;if(!ae||!/INPUT|TEXTAREA|SELECT/.test(ae.tagName))render()}catch(x){}});
 
 render();
+
 boot();
 
 }
