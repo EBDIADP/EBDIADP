@@ -1244,7 +1244,7 @@ function render(){
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.copia){copiaLink();return}if(b&&b.dataset.v==='mais'){toggleMais();return}if(b){fechaMais();const gg=GRUPOS.find(g=>g[0]===b.dataset.v);view=gg?(subG[gg[0]]&&can(subG[gg[0]])?subG[gg[0]]:(gg[2].find(can)||'chamada')):b.dataset.v;delV='';delA='';delG='';editA='';editT='';editH='';selA='';delT='';delH='';editV='';editG='';viewA='';work=null;render();scrollTo(0,0)}});
 $('#sub').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view=b.dataset.s;delV='';delA='';delG='';editA='';editT='';editH='';selA='';delT='';delH='';editV='';editG='';viewA='';work=null;render();scrollTo(0,0)}});
-$('#app').addEventListener('click',e=>{
+$('#app').addEventListener('click',async e=>{
  const r=e.target.closest('.row[data-a]');
  if(r){const id=r.dataset.a;work.has(id)?work.delete(id):work.add(id);r.setAttribute('aria-pressed',work.has(id));updCount();return}
   const vf=e.target.closest('[data-vf]');
@@ -1321,7 +1321,7 @@ $('#app').addEventListener('click',e=>{
  if(id==='openFileImport'){abrirImportacaoArquivo();return}
  if(id==='cancelFileImport'){fileImportOpen=false;fileImportBusy=false;fileImportPreview=null;fileImportMessage='';render();return}
  if(id==='confirmFileImport'){await confirmarImportacaoArquivo();return}
- if(id==='salvar'{const A=S.aulas.find(x=>x.id===selA);if(!A||!minha(A))return;const key=aulaKey(A);
+ if(id==='salvar'){const A=S.aulas.find(x=>x.id===selA);if(!A||!minha(A))return;const key=aulaKey(A);
   S.pres[key]=[...work];S.extras[key]={biblias:Math.max(0,+$('#xb').value||0),oferta:Math.max(0,+$('#xo').value||0),visitantes:Math.max(0,+$('#xv').value||0),clima:$('#xc').value,tema:A.tema,prof:A.prof,topicos:A.topicos||'',just:jOnly(workJ,work)};
   selA='';work=null;workJ={};save();toast('Chamada salva');view='registro';render();scrollTo(0,0)}
  if(id==='addT'){if(!ehGestor())return;const n=$('#tn').value.trim();if(!n){toast('Informe o nome da turma');return}
