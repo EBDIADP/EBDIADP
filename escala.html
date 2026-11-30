@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; connect-src https://dltijyufuyiienzkzryz.supabase.co; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#F3EBE4"><title>Escala dos professores · EBD IADP</title>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-400.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(fonts/figtree-500.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(fonts/figtree-700.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-600.woff2) format("woff2")}
+:root{--bg:#F3EBE4;--surface:#fff;--soft:#F8F3EF;--ink:#1F1611;--muted:#6F675F;--line:#E5DED7;--amber:#F5B83D;--peach:#E5AE92;--green:#5DCAA5;--brand:#1F1611;--onbrand:#F3EBE4;--shadow:0 1px 2px rgba(31,22,17,.06);
+--c0:#F5B83D;--c1:#E5AE92;--c2:#5DCAA5;--c3:#9C8CD9;--c4:#E07A5F;--c5:#6FA8DC}
+@media(prefers-color-scheme:dark){:root{--bg:#0B0B0B;--surface:#1E1713;--soft:#2A201A;--ink:#F3EBE4;--muted:#B3A398;--line:#3A2D25;--brand:#F5B83D;--onbrand:#1F1611;--shadow:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}
+header{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--amber);color:#21150e;display:grid;place-items:center;font-size:22px;flex:none}
+header b{font:600 19px/1.2 Outfit,Figtree,system-ui,sans-serif;display:block}header small{color:var(--muted);font-size:13px}
+.tabs{display:inline-flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:500;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--brand);color:var(--onbrand)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%;min-width:0;flex:1 1 180px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal-head h2{flex:1;margin:0;font:600 20px/1.2 Outfit,Figtree,sans-serif;text-transform:capitalize}
+.ib{border:1px solid var(--line);background:var(--soft);border-radius:10px;min-width:40px;height:40px;cursor:pointer;font-size:18px;padding:0 12px}
+.ib.t{font-size:14px;font-weight:500}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow span{text-align:center;color:var(--muted);font-size:12px;font-weight:500;padding:4px 0}
+.day{min-height:78px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:6px;text-align:left;display:flex;flex-direction:column;gap:4px;overflow:hidden;cursor:default}
+.day.empty{border:0;background:transparent}
+.day .n{font-size:13px;font-weight:500;color:var(--muted)}
+.day.has{background:var(--surface);cursor:pointer}.day.has:hover{border-color:var(--amber)}
+.day.today .n{background:var(--brand);color:var(--onbrand);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 5px;align-self:flex-start}
+.day.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.chip{display:block;font-size:11px;line-height:1.25;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 28%,var(--surface));border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-size:11px;color:var(--muted)}
+.dots{display:none;gap:3px;flex-wrap:wrap}.dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 2px 0;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.list h3{margin:22px 0 8px;font-size:15px;text-transform:capitalize;color:var(--muted);font-weight:500}
+.list .mes{margin:22px 0 0;font:600 18px/1.2 Outfit,Figtree,sans-serif;text-transform:capitalize}
+.aula{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.aula b{display:block}.aula span{display:block}.aula small{color:var(--muted);font-size:14px}
+.dia.flash .aula{border-color:var(--amber)}
+.vazio{color:var(--muted);padding:18px 4px}
+.skel{height:300px;border-radius:18px;background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+.err{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.err button{margin-top:8px;border:0;background:var(--brand);color:var(--onbrand);border-radius:10px;padding:10px 16px;cursor:pointer}
+/* organograma */
+.treewrap{overflow-x:auto;padding:4px 0 16px}
+.tree ul{list-style:none;margin:0;padding:22px 0 0;position:relative;display:flex;justify-content:center}
+.tree li{position:relative;padding:22px 8px 0;text-align:center}
+.tree>ul{padding-top:0}.tree>ul>li{padding-top:0}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid var(--line)}
+.tree li::after{right:auto;left:50%;border-left:2px solid var(--line)}
+.tree li:first-child::before,.tree li:last-child::after{border:0}
+.tree li:last-child::before{border-right:2px solid var(--line);border-radius:0 8px 0 0}
+.tree li:first-child::after{border-radius:8px 0 0 0}
+.tree li:only-child::before,.tree li:only-child::after{display:none}
+.tree ul ul::before{content:"";position:absolute;top:0;left:50%;border-left:2px solid var(--line);height:22px}
+.tree>ul>li::before,.tree>ul>li::after{display:none}
+.node{display:inline-block;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;width:228px;vertical-align:top}
+.node.root{background:var(--brand);color:var(--onbrand);border-color:var(--brand);text-align:center;width:auto;min-width:240px}
+.node.root small{display:block;opacity:.8}
+.node h3{margin:0 0 8px;font:600 16px/1.2 Outfit,Figtree,sans-serif;padding-left:10px;border-left:4px solid var(--c)}
+.node dl{margin:0;display:grid;gap:7px}.node dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.node dd{margin:0;font-size:14px}
+.nd{color:var(--muted)}
+@media(max-width:899px){
+ .tree ul{display:block;padding-top:0}
+ .tree ul ul{margin:10px 0 0 12px;padding-left:16px;border-left:2px solid var(--line)}
+ .tree ul ul::before{display:none}
+ .tree li{padding:0;text-align:left;margin-top:10px}
+ .tree li::before,.tree li::after{display:none}
+ .node,.node.root{width:100%;min-width:0}
+}
+@media(max-width:699px){
+ .day{min-height:54px;padding:4px;align-items:center;gap:3px}
+ .chip,.more{display:none}.dots{display:flex;justify-content:center}
+ .card{padding:10px}
+}
+footer{color:var(--muted);font-size:13px;margin-top:26px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script></head>
+<body><main class="wrap">
+<header><div class="logo">♨</div><div><b>Escala dos professores</b><small>Escola Bíblica Dominical · EBD IADP</small></div></header>
+<div class="tabs" role="tablist" aria-label="Seções"><button role="tab" id="tb-calendario" data-view="calendario" aria-selected="true">Calendário</button><button role="tab" id="tb-organograma" data-view="organograma" aria-selected="false">Organograma</button></div>
+<div class="filters" id="filtros"></div>
+<section id="app" aria-live="polite"><div class="skel" role="status" aria-label="Carregando"></div></section>
+<footer>Escala atualizada pela equipe da EBD. Se houver mudança de última hora, confirme com a liderança da turma.</footer>
+</main>
+<script>
+const URL_SB='https://dltijyufuyiienzkzryz.supabase.co',KEY='sb_publishable_oLAxJxwJwHbh_pMYfRU7kQ_NJXDuMe0';
+const client=window.supabase?.createClient(URL_SB,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),ymd=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+const hojeS=()=>{const d=new Date();return ymd(d.getFullYear(),d.getMonth(),d.getDate())};
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const fmtDia=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})};
+const ORDEM=['desbravadores','chamados por deus','bereanos','escolhidas','carvalhos da justiça'];
+let D=null,view=location.hash==='#organograma'?'organograma':'calendario',ym=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})(),fT='',fP='',sel='',ultimo=0;
+const turmaNome=id=>(D.turmas.find(t=>t.id===id)||{}).nome||'Turma';
+const cor=id=>'var(--c'+(Math.max(0,D.turmas.findIndex(t=>t.id===id))%6)+')';
+const lista=()=>D.aulas.filter(a=>(!fT||a.turma===fT)&&(!fP||a.prof===fP));
+function filtros(){
+ const profs=[...new Set(D.aulas.map(a=>a.prof).filter(Boolean).concat(D.turmas.flatMap(t=>t.professores)))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ $('#filtros').hidden=view!=='calendario';
+ $('#filtros').innerHTML='<select id="fT" aria-label="Filtrar por turma"><option value="">Todas as turmas</option>'+D.turmas.map(t=>'<option value="'+esc(t.id)+'"'+(t.id===fT?' selected':'')+'>'+esc(t.nome)+'</option>').join('')+'</select>'
+  +'<select id="fP" aria-label="Filtrar por professor(a)"><option value="">Todos os professores</option>'+profs.map(p=>'<option value="'+esc(p)+'"'+(p===fP?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select>';
+ $('#fT').onchange=e=>{fT=e.target.value;sel='';draw()};$('#fP').onchange=e=>{fP=e.target.value;sel='';draw()};
+}
+function calendario(){
+ const A=lista(),por={};A.forEach(a=>(por[a.data]=por[a.data]||[]).push(a));
+ const ini=new Date(ym.y,ym.m,1).getDay(),dias=new Date(ym.y,ym.m+1,0).getDate(),hj=hojeS();
+ let cells='';for(let i=0;i<ini;i++)cells+='<span class="day empty"></span>';
+ for(let d=1;d<=dias;d++){const k=ymd(ym.y,ym.m,d),L=por[k]||[],has=L.length>0;
+  cells+='<'+(has?'button type="button" data-d="'+k+'" aria-label="'+esc(fmtDia(k))+': '+L.length+' aula(s)"':'span')+' class="day'+(has?' has':'')+(k===hj?' today':'')+(k===sel?' sel':'')+'"><span class="n">'+d+'</span>'
+   +L.slice(0,3).map(a=>'<span class="chip" style="--c:'+cor(a.turma)+'">'+esc(turmaNome(a.turma))+(a.prof?' · '+esc(a.prof):'')+'</span>').join('')+(L.length>3?'<span class="more">+'+(L.length-3)+'</span>':'')
+   +(has?'<span class="dots">'+L.map(a=>'<i style="--c:'+cor(a.turma)+'"></i>').join('')+'</span>':'')+'</'+(has?'button':'span')+'>'}
+ const doMes=Object.keys(por).filter(k=>k.startsWith(ym.y+'-'+pad(ym.m+1)+'-')).sort();
+ const grupos=doMes.map(k=>'<section class="dia" id="g-'+k+'"><h3>'+esc(fmtDia(k))+'</h3>'+por[k].map(a=>'<article class="aula" style="--c:'+cor(a.turma)+'"><div><b>'+esc(turmaNome(a.turma))+'</b>'+(a.tema?'<span>'+esc(a.tema)+'</span>':'')+'<small>Professor(a): '+(a.prof?esc(a.prof):'a definir')+'</small></div></article>').join('')+'</section>').join('');
+ return '<div class="card"><div class="cal-head"><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><h2>'+MES[ym.m]+' de '+ym.y+'</h2><button class="ib" data-nav="1" aria-label="Próximo mês">›</button><button class="ib t" data-nav="0">Hoje</button></div>'
+  +'<div class="dow">'+DIAS.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="grid">'+cells+'</div>'
+  +'<div class="legend">'+D.turmas.map(t=>'<span><i style="--c:'+cor(t.id)+'"></i>'+esc(t.nome)+'</span>').join('')+'</div></div>'
+  +'<div class="list"><p class="mes">Aulas de '+MES[ym.m]+'</p>'+(grupos||'<p class="vazio">Nenhuma aula agendada neste mês'+(fT||fP?' para este filtro':'')+'.</p>')+'</div>';
+}
+function organograma(){
+ const dd=(l,v)=>'<div><dt>'+l+'</dt><dd>'+(v?esc(v):'<span class="nd">A definir</span>')+'</dd></div>';
+ const nos=D.turmas.map(t=>'<li><div class="node" style="--c:'+cor(t.id)+'"><h3>'+esc(t.nome)+'</h3><dl>'+dd('Líder',t.lider1)+(t.lider2?dd('2º líder',t.lider2):'')+dd('Secretário(a)',t.sec1)+(t.sec2?dd('2º secretário(a)',t.sec2):'')
+  +(t.professores.length?'<div><dt>Professores</dt><dd>'+t.professores.map(esc).join('<br>')+'</dd></div>':'')+'</dl></div></li>').join('');
+ return '<div class="card"><div class="treewrap"><div class="tree"><ul><li><div class="node root"><b>Escola Bíblica Dominical</b><small>EBD IADP</small></div><ul>'+nos+'</ul></li></ul></div></div></div>';
+}
+function draw(){
+ if(!D)return;
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===view)));
+ filtros();$('#app').innerHTML=view==='calendario'?calendario():organograma();
+}
+async function carregar(){
+ try{
+  const {data,error}=await client.rpc('escala_publica');if(error)throw error;
+  const pos=t=>{const i=ORDEM.indexOf(String(t.nome||'').trim().toLowerCase());return i<0?ORDEM.length:i};
+  data.turmas=(data.turmas||[]).map((t,i)=>[t,i]).sort((x,y)=>pos(x[0])-pos(y[0])||x[1]-y[1]).map(x=>x[0]);data.aulas=data.aulas||[];
+  D=data;ultimo=Date.now();draw();
+ }catch(e){
+  if(D)return;
+  $('#filtros').hidden=true;$('#app').innerHTML='<div class="err"><b>Não foi possível carregar a escala.</b><p>Verifique a conexão e tente de novo.</p><button type="button" id="again">Tentar de novo</button></div>';
+  $('#again').onclick=()=>{$('#app').innerHTML='<div class="skel"></div>';carregar()};
+ }
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('.tabs button');if(t){view=t.dataset.view;history.replaceState(null,'','#'+view);draw();return}
+ const n=e.target.closest('[data-nav]');if(n){const v=+n.dataset.nav;if(v===0){const d=new Date();ym={y:d.getFullYear(),m:d.getMonth()}}else{const d=new Date(ym.y,ym.m+v,1);ym={y:d.getFullYear(),m:d.getMonth()}}sel='';draw();return}
+ const d=e.target.closest('.day.has');if(d){sel=d.dataset.d;draw();const g=document.getElementById('g-'+sel);if(g){g.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});g.classList.add('flash');setTimeout(()=>g.classList.remove('flash'),1600)}}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&Date.now()-ultimo>60000)carregar()});
+carregar();
+</script></body></html>
