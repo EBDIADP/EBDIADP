@@ -438,17 +438,17 @@ details.hist-more .menu{top:auto;bottom:40px;z-index:30}
 * Google Sheets agenda import */
 .agenda-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .agenda-actions button{width:100%;margin:0!important}
-.sheet-import{border:1px solid var(--ds-line);border-radius:18px;background:var(--ds-surface);box-shadow:var(--ds-shadow-sm)}
+.sheet-import{border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
 .sheet-import h2{margin-bottom:6px}
-.sheet-message{margin:10px 0;padding:10px 12px;border:1px solid var(--ds-line);border-radius:12px;background:var(--ds-soft);color:var(--ds-ink);overflow-wrap:anywhere}
-.sheet-summary{display:grid;gap:3px;margin:12px 0;padding:12px;border-radius:12px;background:var(--ds-soft);overflow-wrap:anywhere}
-.sheet-summary span{font-size:14px;color:var(--ds-muted)}
-.sheet-row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px 10px;border-bottom:1px solid var(--ds-line);font-size:14px}
-.sheet-row:first-child{border-top:1px solid var(--ds-line)}
+.sheet-message{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);overflow-wrap:anywhere}
+.sheet-summary{display:grid;gap:3px;margin:12px 0;padding:12px;border-radius:12px;background:var(--soft);overflow-wrap:anywhere}
+.sheet-summary span{font-size:14px;color:var(--muted)}
+.sheet-row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.sheet-row:first-child{border-top:1px solid var(--line)}
 .sheet-row span{overflow-wrap:anywhere}
-.sheet-row.error b{color:#B42318}
-.sheet-row.skip b{color:var(--ds-muted)}
-.sheet-row.warning b{color:#8A5B00}
+.sheet-row.error b{color:var(--bad)}
+.sheet-row.skip b{color:var(--muted)}
+.sheet-row.warning b{color:var(--accent)}
 @media(max-width:600px){
  .agenda-actions{grid-template-columns:1fr}
  .sheet-row{grid-template-columns:58px minmax(0,1fr);gap:8px}
