@@ -570,7 +570,7 @@ const SUBS=[['painel','Dashboard'],['avisos','Avisos'],['chamada','Chamada'],['a
 const GRUPOS=[['g-painel','Dashboard',['painel','avisos']],['g-aulas','Aulas',['chamada','agenda']],['g-controle','Controle',['faltas','registro','relatorio','turmas','alunos','inscricoes','professores','cadastro','financeiro']],['grupo','Gerenciar',['usuarios','auditoria','backup']]],subG={},grupoDe=v=>GRUPOS.find(g=>g[2].includes(v)),subLabel=v=>(SUBS.find(x=>x[0]===v)||[0,v])[1];
 let regF='',delV='',delA='',delG='',editA='',editT='',editH='',delH='',editV='',editG='',workH=new Set(),selA='',delT='',viewA='';let view='painel',cur=S.turmas[0]?S.turmas[0].id:'',work=null,workJ={},workHJ={};
 const expT=new Set();
-let expP=false,expF=false;const opP=new Set();
+let expP=false,expF=false,editTurmasProf='';const opP=new Set();
 $('#app').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.pn){d.open?opP.add(d.dataset.pn):opP.delete(d.dataset.pn)}},true);
 // Modo escuro: escolha salva no aparelho; sem escolha, segue o tema do sistema.
 const metaTc=document.querySelector('meta[name="theme-color"]');
@@ -938,22 +938,26 @@ function edUiG(x){const P=profs(),lock=!!S.pres[aulaKey(x)],dis=lock?' disabled'
  +'<label for="egp">Professor(a)</label><select id="egp"><option value="">A definir</option>'+L.map(n=>'<option value="'+esc(n)+'"'+(n===x.prof?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'
  +'<label for="egm">Tema da aula</label><input id="egm" value="'+esc(x.tema)+'"><label for="egtp">Tópicos (opcional)</label><textarea id="egtp" placeholder="Um tópico por linha">'+esc(x.topicos||'')+'</textarea>'
  +'<div class="acts"><button class="btn" style="margin-top:0" data-egok="'+x.id+'">Salvar</button><button class="tg" data-egno="1">Cancelar</button></div></div>'}
+function turmasProfessor(a){const ids=Array.isArray(a.turmasProfessor)?a.turmasProfessor:[...new Set(S.aulas.filter(g=>g.prof===nm(a)&&turma(g.turma)).map(g=>g.turma))];return ids.map(id=>turma(id)).filter(Boolean).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'))}
+function editorTurmasProfessor(a,selecionadas){return '<div class="item" data-turmas-prof-editor="'+a.id+'"><b>Turmas em que dá aula</b><p class="sub">Marque todas as turmas em que este professor ensina.</p>'+TV().map(t=>'<label class="chkl"><input type="checkbox" data-turma-professor value="'+t.id+'"'+(selecionadas.some(x=>x.id===t.id)?' checked':'')+'>'+esc(t.nome)+'</label>').join('')+'<div class="acts"><button type="button" class="btn" data-save-turmas-prof="'+a.id+'">Salvar turmas</button><button type="button" class="tg" data-cancel-turmas-prof="1">Cancelar</button></div></div>'}
 function vProfessores(){
  const hoje=ymd(today),lista=[];
  S.turmas.forEach(t=>t.alunos.filter(a=>a.professor&&!a.arq).forEach(a=>lista.push({a,t})));
  lista.sort((x,y)=>nm(x.a).localeCompare(nm(y.a),'pt-BR',{sensitivity:'base'}));
  const semProf=S.aulas.filter(g=>g.data>=hoje&&!g.prof&&turma(g.turma)&&minha(g)).length;
- const card=({a,t})=>{const n=nm(a),minhas=S.aulas.filter(g=>g.prof===n&&turma(g.turma)&&minha(g)),turmasAula=[...new Set(minhas.map(g=>g.turma))].map(id=>turma(id)).filter(Boolean),
+ const card=({a,t})=>{const n=nm(a),minhas=S.aulas.filter(g=>g.prof===n&&turma(g.turma)&&minha(g)),turmasAula=turmasProfessor(a),
    prox=minhas.filter(g=>g.data>=hoje).sort((x,y)=>x.data.localeCompare(y.data)),dadas=minhas.filter(g=>g.data<hoje).length;
-  return '<details class="dt" data-pn="'+a.id+'"'+(opP.has(a.id)?' open':'')+'><summary><span>'+tagT(t)+' <b style="display:inline">'+esc(n)+'</b>'+(a.ativo===false?' <span class="tag">Inativo</span>':'')
+  return '<details class="dt" data-pn="'+a.id+'"'+(opP.has(a.id)?' open':'')+'><summary><span><b style="display:inline">'+esc(n)+'</b>'+(a.ativo===false?' <span class="tag">Inativo</span>':'')
    +'<span class="sub" style="display:block;margin-top:4px">Dá aula em: '+(turmasAula.length?turmasAula.map(tagT).join(' '):'<span class="tag">Sem turma atribuída</span>')+'</span>'
    +'<span class="sub" style="display:block">'+(prox.length?prox.length+' aula(s) agendada(s)':'Nenhuma aula agendada')+' · '+dadas+' aula(s) já ministrada(s)'+(ehEquipe()?' · contagem só da sua turma':'')+'</span></span></summary>'
+   +(ehGestor()?'<div class="acts noprint" style="margin:8px 12px"><button type="button" class="tg" data-edit-turmas-prof="'+a.id+'">Editar turmas</button></div>':'')
+   +(editTurmasProf===a.id?editorTurmasProfessor(a,turmasAula):'')
    +(prox.length?prox.map(g=>'<div class="item"><b style="display:inline;text-transform:capitalize">'+fmtD(g.data)+'</b> · '+esc(turma(g.turma).nome)+'<div class="sub">'+esc(g.tema||'Sem tema')+'</div>'+(g.topicos?'<div class="sub" style="white-space:pre-line">'+esc(g.topicos)+'</div>':'')+'</div>').join(''):'<div class="item sub">Nenhuma aula agendada para este professor'+(ehEquipe()?' na sua turma':'')+'.</div>')+'</details>'};
  const LIM=3,mais=lista.length>LIM,aberta=expP,vis=mais&&!aberta?lista.slice(0,LIM):lista;
- return '<h2>Professores</h2><p class="sub">Alunos marcados como professor(a) no Cadastro. A turma indicada é a turma em que a pessoa é aluna; as aulas vêm da Agenda.</p><div class="acts noprint"><button type="button" class="tg" onclick="window.print()">Imprimir lista de professores</button></div>'
+ return '<h2>Professores</h2><p class="sub">Turmas de ensino atribuídas ao professor. Uma pessoa pode ensinar em várias turmas.</p><div class="acts noprint"><button type="button" class="tg" onclick="window.print()">Imprimir lista de professores</button></div>'
   +'<div class="tot" role="group" aria-label="Total de professores"><b>Total de professores</b><div class="tgrid"><div><span class="n">'+lista.length+'</span><span class="l">Professores</span></div>'+S.turmas.map(t=>'<div><span class="n">'+lista.filter(x=>x.t===t).length+'</span><span class="l">'+esc(t.nome)+'</span></div>').join('')+'</div></div>'
   +(semProf?'<p class="sub" style="margin:6px 0 0">'+semProf+' aula(s) agendada(s) ainda sem professor definido.</p>':'')
-  +'<div class="sec"><div class="list">'+(lista.length?vis.map(card).join('')+(mais?'<div class="item" style="text-align:center"><button class="tg" data-vp="1">'+(aberta?'Mostrar menos':'Ver todos ('+lista.length+')')+'</button></div>':''):'<div class="item sub">Nenhum professor cadastrado. Marque "também é professor(a)" no Cadastro de aluno.</div>')+'</div></div>'+rosterPrint('Lista de professores',['Nome','Turma de cadastro','Turmas em que dá aula','Situação'],lista.map(({a,t})=>{const n=nm(a),ts=[...new Set(S.aulas.filter(g=>g.prof===n&&turma(g.turma)&&minha(g)).map(g=>g.turma))].map(id=>turma(id).nome).sort((x,y)=>x.localeCompare(y,'pt-BR'));return [n,t.nome,ts.join(', ')||'Sem turma atribuída',a.ativo===false?'Inativo':'Ativo']}))}
+  +'<div class="sec"><div class="list">'+(lista.length?vis.map(card).join('')+(mais?'<div class="item" style="text-align:center"><button class="tg" data-vp="1">'+(aberta?'Mostrar menos':'Ver todos ('+lista.length+')')+'</button></div>':''):'<div class="item sub">Nenhum professor cadastrado. Marque "também é professor(a)" no Cadastro de aluno.</div>')+'</div></div>'+rosterPrint('Lista de professores',['Nome','Turmas em que dá aula','Situação'],lista.map(({a})=>[nm(a),turmasProfessor(a).map(t=>t.nome).join(', ')||'Sem turma atribuída',a.ativo===false?'Inativo':'Ativo']))}
 function vAgenda(){
  const hoje=ymd(new Date()),P=profs();
  const card=x=>{if(editG===x.id)return edUiG(x);const t=turma(x.turma),dl=new Date(x.data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
@@ -1260,6 +1264,12 @@ $('#app').addEventListener('click',async e=>{
  if(vf){expF=!expF;render();return}
  const vp=e.target.closest('[data-vp]');
  if(vp){expP=!expP;render();return}
+ const etp=e.target.closest('[data-edit-turmas-prof]');
+ if(etp){if(!ehGestor())return;editTurmasProf=etp.dataset.editTurmasProf;opP.add(editTurmasProf);render();return}
+ const ctp=e.target.closest('[data-cancel-turmas-prof]');
+ if(ctp){editTurmasProf='';render();return}
+ const stp=e.target.closest('[data-save-turmas-prof]');
+ if(stp){if(!ehGestor())return;const id=stp.dataset.saveTurmasProf,box=stp.closest('[data-turmas-prof-editor]'),p=alunoDe(id);if(!p||!box)return;p.a.turmasProfessor=[...new Set([...box.querySelectorAll('input[data-turma-professor]:checked')].map(x=>x.value).filter(x=>TV().some(t=>t.id===x)))];editTurmasProf='';save();toast('Turmas atribuídas atualizadas');render();return}
   const vt=e.target.closest('[data-vt]');
  if(vt){const id=vt.dataset.vt;expT.has(id)?expT.delete(id):expT.add(id);render();return}
  const fa=e.target.closest('[data-fa],[data-fe]');
