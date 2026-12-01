@@ -258,7 +258,7 @@ details.dt[open] summary{border-bottom:1px solid var(--line)}
 details.dt .kv,details.dt .freq,details.dt>.item{padding-left:14px;padding-right:14px}
 /* navegação: celular = pílula com ícones */
 nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;align-items:center;padding:6px;border:0;border-radius:999px;background:var(--navy);overflow:visible;gap:0;box-shadow:0 12px 30px -14px rgba(31,22,17,.55)}
-nav .nbrand,nav .lkc{display:none}
+nav .nbrand,nav .lkc,nav .lkc-group{display:none}
 nav .nb{position:relative;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#D9CCC2;display:grid;place-items:center;cursor:pointer;font-size:14px;font-weight:500}
 nav .nb:not(.m1){display:none}
 nav .nb svg{width:22px;height:22px}
@@ -354,10 +354,11 @@ nav .nb[aria-current="page"],nav .mais.amd{background:#F3EBE4;color:#1F1611}
 nav .mais.amm:not(.amd){background:transparent;color:#D9CCC2}
 .nl{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 nav .nbadge{position:static;margin-left:auto}
-nav .lkc{display:block;margin-top:auto;background:var(--accent);border-radius:16px;padding:12px;color:#1F1611}
+.lkc-group{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+nav .lkc{display:block;margin-top:0;background:var(--accent);border-radius:16px;padding:12px;color:#1F1611}
 .lkc b{display:block;font-size:14px;font-weight:500;line-height:1.2}
 .lkc span{display:block;font-size:11px;margin:4px 0 10px}
-.lkc button{width:100%;border:0;border-radius:999px;background:#1F1611;color:#F3EBE4;padding:8px;font:inherit;font-size:12px;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center}
+.lkc button,.lkc .lkc-action{width:100%;border:0;border-radius:999px;background:#1F1611;color:#F3EBE4;padding:8px;font:inherit;font-size:12px;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center;text-decoration:none}
 .lkc svg{width:14px;height:14px}
 .msh{left:232px;right:auto;bottom:24px;width:290px}
 .mi.m1{display:flex}.mi.d1{display:none}
@@ -1160,7 +1161,7 @@ function montaNav(){
  nv.innerHTML='<button type="button" class="nbrand refresh-logo" data-refresh-logo aria-label="Atualizar página" title="Atualizar página"><span class="lg" aria-hidden="true">'+ic('chama')+'</span><span>EBD IADP</span></button>'
   +it.map(x=>'<button class="nb'+(x.d?' d1':'')+(x.m?' m1':'')+'" data-v="'+x.v+'" aria-current="'+(x.v===view?'page':'false')+'">'+ic(x.v)+'<span class="nl">'+x.l+'</span>'+(x.v==='inscricoes'&&podeInscr()?selo(INS.length):'')+'</button>').join('')
   +'<button class="nb mais d1 m1'+(!mv.has(view)?' amm':'')+(!dv.has(view)?' amd':'')+'" data-v="mais" aria-haspopup="dialog" aria-expanded="'+!$('#mais').hidden+'">'+ic('mais')+'<span class="nl">Mais</span>'+selo(pn)+'</button>'
-  +(podeInscr()?'<div class="lkc"><b>Link de inscrição</b><span>Compartilhe com a igreja e receba novos alunos.</span><button type="button" data-copia="1">'+ic('copia')+'Copiar link</button></div>':'');
+  +'<div class="lkc-group">'+(podeInscr()?'<div class="lkc"><b>Link de inscrição</b><span>Compartilhe com a igreja e receba novos alunos.</span><button type="button" data-copia="1">'+ic('copia')+'Copiar link</button></div>':'')+'<div class="lkc"><b>Calendário de aulas</b><span>Consulte as datas e os temas agendados.</span><a class="lkc-action" href="https://ebdiadp.github.io/EBDIADP/escala.html#calendario" target="_blank" rel="noopener">Abrir calendário</a></div></div>';
  $('#mais').innerHTML='<div class="mbk" data-fecha="1"></div><div class="msh" role="dialog" aria-label="Menu">'
   +'<div class="mwho"><span class="lg" aria-hidden="true">'+ic('chama')+'</span><div style="flex:1;min-width:0"><b>'+esc(me.nome)+'</b><span>'+esc(pRot(me))+'</span></div></div>'
   +SUBS.filter(x=>can(x[0])).map(([v,l])=>'<button class="mi'+(dv.has(v)?' d1':'')+(mv.has(v)?' m1':'')+'" data-s="'+v+'" aria-current="'+(v===view?'page':'false')+'">'+ic(v)+l+(v==='usuarios'?selo(pn):v==='inscricoes'?selo(INS.length):'')+'</button>').join('')
