@@ -468,6 +468,8 @@ details.hist-more .menu{top:auto;bottom:40px;z-index:30}
 @page{size:A4 landscape;margin:12mm}
 @media print{#app>*:not(.print-roster){display:none!important}#app>.print-roster{display:block!important;position:static!important;width:100%;padding:12mm;background:#fff;color:#111;font:12pt Arial,sans-serif}#app>.print-roster h1{font-size:20pt;margin:0 0 4mm}#app>.print-roster p{color:#555;margin:0 0 5mm}#app>.print-roster table{width:100%;border-collapse:collapse}#app>.print-roster th,#app>.print-roster td{padding:7px;border:1px solid #bbb;text-align:left}#app>.print-roster th{background:#eee}}
 #app>.print-roster td:first-child{width:24%;font-weight:700;vertical-align:top}#app>.print-roster td:nth-child(2){font-size:10pt;line-height:1.45;overflow-wrap:anywhere}
+/* Resumo da última chamada: mostrar apenas em tablets e computadores. */
+@media screen and (max-width:600px), screen and (pointer:coarse) and (max-height:500px){.dm{display:none}}
 </style>
 </head>
 <body>
