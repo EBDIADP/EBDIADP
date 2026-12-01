@@ -244,6 +244,13 @@ textarea{min-height:90px}
 .mini.of b{font-size:18px}
 .tl{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px;font-weight:500}
 .tl .cp{background:var(--soft);color:var(--ink)}
+.day-summary{background:var(--surface);border-radius:16px;padding:14px;margin-top:14px}
+.day-summary-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.day-summary-head b{font-weight:600}
+.day-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.day-summary-grid>div{background:var(--soft);border-radius:12px;padding:10px}
+.day-summary-grid b{display:block;font:500 24px/1.2 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.day-summary-grid span{display:block;font-size:12px;color:var(--muted)}
 /* turmas: linhas com barra */
 .list:has(>details.dt){background:transparent;display:grid;gap:6px;overflow:visible;border:0}
 details.dt{background:var(--surface);border:0;border-radius:14px;overflow:hidden}
@@ -831,12 +838,13 @@ function vPainel(){
   +'<div class="dc bi"><div class="dct"><span class="dic">'+ic('livro')+'</span>Bíblias físicas</div><div class="dr"><span class="dbig" style="font-size:26px">'+sm.bib+'</span> <span class="dsm">de '+sm.pres+' presentes</span></div><div class="dsm">'+(sm.vis?sm.vis+(sm.vis===1?' visitante':' visitantes')+' na aula':'Nenhum visitante na aula')+'</div></div>'
   +'<div class="dk mm"><div class="dct"><span class="dic">'+ic('grafico')+'</span>Frequência mensal<span class="pl">Mensal</span></div><div class="sx"><div><b>'+pc+'</b><span class="dsm">%</span><div class="dsm">Frequência média</div></div><div><b>'+sm.pres+'</b><div class="dsm">Presentes na última aula</div></div></div><div class="mb">'+mens+'</div><div class="lgd"><span><i style="background:#F5B83D"></i>Presentes</span><span><i style="background:#E5AE92"></i>Com Bíblia</span><span>média por dia de chamada</span></div></div>'
   +'</div>':'';
+ const daySummary=latest?'<div class="day-summary"><div class="day-summary-head"><b>Geral do dia da chamada</b><span class="sub">'+dBR(latest)+'</span></div><div class="day-summary-grid"><div><b>'+sm.pres+'</b><span>Presentes</span></div><div><b>'+sm.poss+'</b><span>Alunos na chamada</span></div><div><b>'+Math.max(0,sm.poss-sm.pres)+'</b><span>Ausentes</span></div><div><b>'+lp+'%</b><span>Frequência do dia</span></div></div></div>':'';
  return faixa+faixaInc(can('alunos'))+'<div class="ph"><div><h2>Visão geral</h2><p class="sub" style="margin:0">Acompanhe a frequência da sua EBD</p></div><span class="dlbl">'+esc(dateLabel)+'</span></div>'
- +'<div class="dm">'+dm+'</div>'+dd+maisF
- +'<div class="tl"><span>Por turma'+(latest?' · '+dBR(latest):'')+'</span><span class="cp">'+(ehEquipe()?'Sua turma':'Geral')+' '+pc+'%</span></div><div class="list">'+(all.length?(all.filter(({t})=>latest&&S.pres[latest+'|'+t.id]).map(({t,s})=>{
-  const lk=latest+'|'+t.id,le=ex(lk)||{},last=S.pres[lk].length;
-  return '<details class="dt"><summary><span>'+esc(t.nome)+'</span><span class="mt"><i style="width:'+s.p+'%"></i></span><b>'+s.p+'%</b></summary>'
-  +'<div class="item sub">'+('Chamada · '+dBR(latest)+': '+last+' de '+eleg(t,lk).length+' presentes · '+(le.biblias||0)+' bíblias físicas · '+brl(le.oferta)+(le.visitantes?' · '+le.visitantes+' visitante(s)':''))+'</div>'
+ +'<div class="dm">'+dm+'</div>'+dd+maisF+daySummary
+ +'<div class="tl"><span>Por turma'+(latest?' · '+dBR(latest):'')+'</span><span class="cp">'+(ehEquipe()?'Sua turma':'Geral')+' '+(latest?lp:pc)+'%</span></div><div class="list">'+(all.length?(all.filter(({t})=>latest&&S.pres[latest+'|'+t.id]).map(({t})=>{
+  const lk=latest+'|'+t.id,le=ex(lk)||{},last=S.pres[lk].length,poss=eleg(t,lk).length,q=poss?Math.round(last/poss*100):0;
+  return '<details class="dt"><summary><span>'+esc(t.nome)+'</span><span class="mt"><i style="width:'+q+'%"></i></span><b>'+q+'%</b></summary>'
+  +'<div class="item sub">'+('Chamada · '+dBR(latest)+': '+last+' de '+poss+' presentes · '+(le.biblias||0)+' bíblias físicas · '+brl(le.oferta)+(le.visitantes?' · '+le.visitantes+' visitante(s)':''))+'</div>'
   +'</details>'}).join('')||'<div class="item sub">Nenhuma chamada salva ainda.</div>'):'<div class="item sub">Nenhuma turma cadastrada.</div>')+'</div>';
 }
 
