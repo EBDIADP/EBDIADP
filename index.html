@@ -881,7 +881,12 @@ function acomp(a,t){
     return '<div class="kv"><span style="text-transform:capitalize">'+fmtD(r.d)+(au?' · '+esc(au.tema):'')+'</span><b style="color:'+(r.ok?'var(--ok)':r.j?'inherit':'var(--bad)')+'">'+(r.ok?'Presente':r.j?'Falta justificada ('+esc(r.j)+')':'Falta')+'</b></div>'}).join(''):'<div class="item sub">Nenhuma chamada registrada ainda.</div>')+'</div>'
   +'<div class="acts"><button class="tg" data-fe="1">Fechar</button></div></div>'}
 function incompletos(){return ehProf()?[]:TV().flatMap(t=>t.alunos.filter(a=>!a.arq&&a.ativo!==false&&pendInfo(a).length))}
-function faixaInc(ver){const L=incompletos();if(!L.length)return '';return '<div class="novas" role="status"><b>'+(L.length===1?'1 aluno com cadastro incompleto':L.length+' alunos com cadastro incompleto')+'</b><span class="sub">'+L.slice(0,5).map(a=>esc(nm(a))).join(', ')+(L.length>5?' e mais '+(L.length-5):'')+'</span>'+(ver?'<div class="acts"><button class="btn" style="margin-top:0" data-goal="1">Ver alunos</button></div>':'')+'</div>'}
+function faixaInc(ver){
+ const L=incompletos();if(!L.length)return '';
+ const itens=L.map(a=>({a,t:S.turmas.find(x=>x.alunos.some(y=>y.id===a.id)),faltam:pendInfo(a)}));
+ const rows=itens.map(({a,t,faltam})=>'<div class="item" style="display:flex;align-items:center;gap:10px"><span style="min-width:0;flex:1"><b>'+esc(nm(a))+'</b><span class="sub">'+esc(t?t.nome:'Turma')+' · Faltam: '+esc(faltam.join(', '))+'</span></span>'+(!ver&&alOk(a.id)?'<button type="button" class="tg" data-eda="'+esc(a.id)+'">Corrigir</button>':'')+'</div>').join('');
+ return '<div class="novas" role="region" aria-label="Alunos com cadastro incompleto"><b>'+(L.length===1?'1 aluno com cadastro incompleto':L.length+' alunos com cadastro incompleto')+'</b><span class="sub">'+L.slice(0,5).map(a=>esc(nm(a))).join(', ')+(L.length>5?' e mais '+(L.length-5):'')+'</span><details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Ver lista completa ('+L.length+')</summary><div class="list" style="margin-top:8px">'+rows+'</div></details>'+(ver?'<div class="acts"><button class="btn" style="margin-top:0" data-goal="1">Ver alunos</button></div>':'')+'</div>'
+}
 function rosterPrint(title,headers,rows){
  const th=headers.map(x=>'<th>'+esc(x)+'</th>').join(''),body=rows.length?rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'">Nenhum registro cadastrado.</td></tr>';
  return '<section class="print-roster"><h1>'+esc(title)+'</h1><p>'+rows.length+' registro(s) · '+new Date().toLocaleDateString('pt-BR')+'</p><table><thead><tr>'+th+'</tr></thead><tbody>'+body+'</tbody></table></section>'
