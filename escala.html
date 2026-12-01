@@ -20,6 +20,7 @@ header{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
 .logo{width:44px;height:44px;border-radius:14px;background:var(--amber);color:#21150e;display:grid;place-items:center;font-size:22px;flex:none}.logo svg{width:24px;height:24px}
 header b{font:600 19px/1.2 Outfit,Figtree,system-ui,sans-serif;display:block}header small{color:var(--muted);font-size:13px}
 .tabs{display:inline-flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+.tabs{flex-wrap:wrap;max-width:100%}
 .tabs button{border:0;background:transparent;padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:500;color:var(--muted)}
 .tabs button[aria-selected=true]{background:var(--brand);color:var(--onbrand)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -78,13 +79,15 @@ header b{font:600 19px/1.2 Outfit,Figtree,system-ui,sans-serif;display:block}hea
 @media(max-width:699px){
  .card{padding:10px}
  .doms{grid-template-columns:1fr}
+ .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .tabs button{min-width:0;padding:8px 10px;font-size:14px}
 }
 footer{color:var(--muted);font-size:13px;margin-top:26px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script></head>
 <body><main class="wrap">
 <header><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z"/></svg></div><div><b>Escala dos professores</b><small>Escola Bíblica Dominical · EBD IADP</small></div></header>
-<div class="tabs" role="tablist" aria-label="Seções"><button role="tab" id="tb-calendario" data-view="calendario" aria-selected="true">Calendário</button><button role="tab" id="tb-organograma" data-view="organograma" aria-selected="false">Organograma</button><button role="tab" id="tb-cafe" data-view="cafe" aria-selected="false">Escala do Café</button></div>
+<div class="tabs" role="tablist" aria-label="Seções"><button role="tab" id="tb-calendario" data-view="calendario" aria-selected="true">Calendário</button><button role="tab" id="tb-organograma" data-view="organograma" aria-selected="false">Organograma</button><button role="tab" id="tb-cafe" data-view="cafe" aria-selected="false">Escala do Café</button><button role="tab" id="tb-superintendencia" data-view="superintendencia" aria-selected="false">Escala Superintendência</button></div>
 <div class="filters" id="filtros"></div>
 <section id="app" aria-live="polite"><div class="skel" role="status" aria-label="Carregando"></div></section>
 <footer>Escala atualizada pela equipe da EBD. Se houver mudança de última hora, confirme com a liderança da turma.</footer>
@@ -99,7 +102,7 @@ const hojeS=()=>{const d=new Date();return ymd(d.getFullYear(),d.getMonth(),d.ge
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const fmtDia=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})};
 const ORDEM=['desbravadores','chamados por deus','bereanos','escolhidas','carvalhos da justiça'];
-let D=null,view=location.hash==='#organograma'?'organograma':location.hash==='#cafe'?'cafe':'calendario',ym=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})(),fT='',fP='',sel='',ultimo=0;
+let D=null,view=location.hash==='#organograma'?'organograma':location.hash==='#cafe'?'cafe':location.hash==='#superintendencia'?'superintendencia':'calendario',ym=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})(),fT='',fP='',sel='',ultimo=0;
 const turmaNome=id=>(D.turmas.find(t=>t.id===id)||{}).nome||'Turma';
 const cor=id=>'var(--c'+(Math.max(0,D.turmas.findIndex(t=>t.id===id))%6)+')';
 const lista=()=>D.aulas.filter(a=>(!fT||a.turma===fT)&&(!fP||a.prof===fP));
@@ -130,6 +133,11 @@ function escalaCafe(){
  const cards=escala.map(([dia,nomes])=>'<article class="dom"><header><b>'+dia+'</b></header>'+nomes.map(nome=>{const t=D.turmas.find(x=>x.nome===nome);return '<article class="aula" style="--c:'+cor(t?t.id:'')+'"><div><b>'+esc(nome)+'</b></div></article>'}).join('')+'</article>').join('');
  return '<div class="card"><div class="cal-head"><h2>Escala do Café</h2></div><div class="doms">'+cards+'</div><p class="sub" style="margin:12px 2px 0">No 5º domingo do mês, Carvalhos da Justiça e Escolhidas ficam responsáveis em conjunto.</p></div>';
 }
+function escalaSuperintendencia(){
+ const escala=[['1º domingo','Bruno'],['2º domingo','Missionária Rosemeire'],['3º domingo','Pastora Jane'],['4º domingo','Cooperadora Priscila Santos'],['5º domingo','Bruno e Pastora Jane']];
+ const cards=escala.map(([dia,nome],i)=>'<article class="dom"><header><b>'+dia+'</b></header><article class="aula" style="--c:var(--c'+(i%6)+')"><div><b>'+esc(nome)+'</b></div></article></article>').join('');
+ return '<div class="card"><div class="cal-head"><h2>Escala Superintendência</h2></div><div class="doms">'+cards+'</div></div>';
+}
 function organograma(){
  const dd=(l,v)=>'<div><dt>'+l+'</dt><dd>'+(v?esc(v):'<span class="nd">A definir</span>')+'</dd></div>';
  const nos=D.turmas.map(t=>'<li><div class="node" style="--c:'+cor(t.id)+'"><h3>'+esc(t.nome)+'</h3><dl>'+dd('Líder',t.lider1)+(t.lider2?dd('2º líder',t.lider2):'')+dd('Secretário(a)',t.sec1)+(t.sec2?dd('2º secretário(a)',t.sec2):'')
@@ -139,7 +147,7 @@ function organograma(){
 function draw(){
  if(!D)return;
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===view)));
- filtros();$('#app').innerHTML=view==='calendario'?calendario():view==='organograma'?organograma():escalaCafe();
+ filtros();$('#app').innerHTML=view==='calendario'?calendario():view==='organograma'?organograma():view==='cafe'?escalaCafe():escalaSuperintendencia();
 }
 async function carregar(){
  try{
