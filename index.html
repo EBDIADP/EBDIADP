@@ -798,9 +798,11 @@ function vFaltas(){
   +'</details>'}).join(''):'<div class="item sub">Nenhuma turma cadastrada.</div>')+'</div></div>';
 }
 function lideres(){return TV().map(t=>{const L=t.alunos.filter(a=>!a.arq&&a.ativo!==false).map(a=>{const r=rowsA(a,t),n=r.filter(x=>x.ok).length;return {a,n,len:r.length,p:r.length?Math.round(n/r.length*100):0}}).filter(x=>x.n>0),mn=Math.min(3,Math.max(0,...L.map(x=>x.len))),C=L.filter(x=>x.len>=mn).sort((x,y)=>(y.n/y.len-x.n/x.len)||(y.n-x.n)||nm(x.a).localeCompare(nm(y.a),'pt-BR')),b=C[0];return b?{t,L:C.filter(x=>x.n===b.n&&x.len===b.len)}:null}).filter(Boolean)}
-function vFrequentes(){const LF=lideres();
- return '<div class="acts" style="margin:0 0 8px"><button class="tg" data-freqback="1">‹ Voltar ao Dashboard</button></div><h2>Mais frequentes</h2><p class="sub">O aluno com maior frequência de cada turma. Se houver empate (mesma porcentagem e mesmo número de presenças), todos os empatados aparecem. Só entram alunos ativos com pelo menos 3 aulas na turma.</p>'
- +(LF.length?LF.map(({t,L})=>'<div class="sec"><h2>'+esc(t.nome)+'</h2>'+(L.length>1?'<p class="sub" style="margin:-8px 0 8px">Empate entre '+L.length+' alunos</p>':'')+'<div class="list">'+L.map(x=>'<div class="item al"><span><b>'+esc(nm(x.a))+'</b><span class="sub" style="display:block">'+x.n+' presença(s) em '+x.len+' aula(s)</span></span><b style="color:var(--ok)">'+x.p+'%</b></div>').join('')+'</div></div>').join(''):'<p class="sub">Ainda não há presenças suficientes para montar a lista.</p>');
+function vFrequentes(){
+ const LF=lideres(),rows=LF.flatMap(({t,L})=>L.map(x=>[t.nome,nm(x.a),x.n,x.len,x.p+'%']));
+ return '<div class="acts noprint" style="margin:0 0 8px"><button class="tg" data-freqback="1">‹ Voltar ao Dashboard</button><button type="button" class="tg" onclick="window.print()">Imprimir lista</button></div><h2>Mais frequentes</h2><p class="sub">O aluno com maior frequência de cada turma. Se houver empate (mesma porcentagem e mesmo número de presenças), todos os empatados aparecem. Só entram alunos ativos com pelo menos 3 aulas na turma.</p>'
+ +(LF.length?LF.map(({t,L})=>'<div class="sec"><h2>'+esc(t.nome)+'</h2>'+(L.length>1?'<p class="sub" style="margin:-8px 0 8px">Empate entre '+L.length+' alunos</p>':'')+'<div class="list">'+L.map(x=>'<div class="item al"><span><b>'+esc(nm(x.a))+'</b><span class="sub" style="display:block">'+x.n+' presença(s) em '+x.len+' aula(s)</span></span><b style="color:var(--ok)">'+x.p+'%</b></div>').join('')+'</div></div>').join(''):'<p class="sub">Ainda não há presenças suficientes para montar a lista.</p>')
+ +rosterPrint('Lista dos alunos mais frequentes',['Turma','Aluno','Presenças','Aulas','Frequência'],rows);
 }
 function vPainel(){
  const all=TV().map(t=>({t,s:stats(t)}));
