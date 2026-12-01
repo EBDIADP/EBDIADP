@@ -887,7 +887,7 @@ function rosterPrint(title,headers,rows){
  return '<section class="print-roster"><h1>'+esc(title)+'</h1><p>'+rows.length+' registro(s) · '+new Date().toLocaleDateString('pt-BR')+'</p><table><thead><tr>'+th+'</tr></thead><tbody>'+body+'</tbody></table></section>'
 }
 function vAlunos(){
- return '<h2>Alunos</h2><p class="sub">Inativos não aparecem na chamada. Arquivados saem das listas, mas o histórico deles continua guardado. Excluir apaga o aluno de vez, inclusive das chamadas antigas.</p><div class="acts noprint"><button type="button" class="tg" onclick="window.print()">Imprimir lista de alunos</button></div>'+faixaInc(false)
+ return '<h2>Alunos</h2><p class="sub">Inativos não aparecem na chamada. Arquivados saem das listas, mas o histórico deles continua guardado. Excluir apaga o aluno de vez, inclusive das chamadas antigas.</p><div class="acts noprint" style="margin:8px 0 16px"><button type="button" class="tg" onclick="window.print()">Imprimir lista de alunos</button></div>'+faixaInc(false)
  +(TV().length?alunosCard():'')
  +(TV().length?TV().map(t=>{const vis=t.alunos.filter(a=>!a.arq),arq=t.alunos.filter(a=>a.arq),at=ativos(t).length,LIM=3,mais=vis.length>LIM,aberta=expT.has(t.id)||vis.slice(LIM).some(a=>a.id===editA||a.id===delA||a.id===viewA),mostra=mais&&!aberta?vis.slice(0,LIM):vis;
   return '<div class="sec"><h2>'+esc(t.nome)+'</h2><p class="sub" style="margin:-8px 0 8px">'+at+' ativo(s) · '+(vis.length-at)+' inativo(s)</p><div class="list">'
