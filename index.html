@@ -575,7 +575,7 @@ async function checaNovas(){if(vendo||!me||me.perfil!=='admin'||pend||document.v
  try{const antes=pendentes().map(u=>u.id).join();await pullUsers();avisaNovas();
   const ae=document.activeElement;if(pendentes().map(u=>u.id).join()!==antes&&!editU&&(!ae||!/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}catch(x){}finally{vendo=false}}
 setInterval(checaNovas,60000);
-const SUBS=[['painel','Dashboard'],['avisos','Avisos'],['chamada','Chamada'],['agenda','Agenda'],['registro','Histórico'],['faltas','Faltas'],['relatorio','Relatório'],['financeiro','Financeiro'],['turmas','Turmas'],['alunos','Alunos'],['inscricoes','Inscrições'],['professores','Professores'],['cadastro','Cadastro'],['usuarios','Usuários'],['auditoria','Auditoria'],['backup','Backup']],GROUP=SUBS.map(x=>x[0]);let sub='chamada';
+const SUBS=[['painel','Dashboard'],['avisos','Avisos'],['chamada','Chamada'],['agenda','Agenda'],['registro','Histórico'],['faltas','Faltas'],['relatorio','Relatório'],['financeiro','Financeiro'],['turmas','Turmas'],['alunos','Alunos'],['inscricoes','Inscrições'],['professores','Professores'],['frequentes','Mais frequentes'],['cadastro','Cadastro'],['usuarios','Usuários'],['auditoria','Auditoria'],['backup','Backup']],GROUP=SUBS.map(x=>x[0]);let sub='chamada';
 // Abas principais e as sub-abas de cada uma (a chave 'grupo' é a aba Gerenciar)
 const GRUPOS=[['g-painel','Dashboard',['painel','avisos']],['g-aulas','Aulas',['chamada','agenda']],['g-controle','Controle',['faltas','registro','relatorio','turmas','alunos','inscricoes','professores','cadastro','financeiro']],['grupo','Gerenciar',['usuarios','auditoria','backup']]],subG={},grupoDe=v=>GRUPOS.find(g=>g[2].includes(v)),subLabel=v=>(SUBS.find(x=>x[0]===v)||[0,v])[1];
 let regF='',delV='',delA='',delG='',editA='',editT='',editH='',delH='',editV='',editG='',workH=new Set(),selA='',delT='',viewA='';let view='painel',cur=S.turmas[0]?S.turmas[0].id:'',work=null,workJ={},workHJ={};
@@ -816,7 +816,6 @@ function vPainel(){
  const lp=sm.poss?Math.round(sm.pres/sm.poss*100):0,pl=pv&&pv.poss?Math.round(pv.pres/pv.poss*100):null;
  const dOf=pv&&pv.of>0?Math.round((sm.of-pv.of)/pv.of*100):null,dFr=pl===null?null:lp-pl;
  const sg=n=>(n>0?'+':'')+n+'%';
- const LF=lideres(),maisF=LF.length?'<div data-freq="1" role="button" tabindex="0" aria-label="Ver a lista dos mais frequentes por turma" style="cursor:pointer;margin-top:16px"><div class="list"><div class="item al"><span><b>Mais frequentes por turma</b><span class="sub" style="display:block">O aluno com maior frequência de cada turma</span></span><span class="cp">Ver lista ›</span></div></div></div>':'';
  const PN=pendentes(),faixa=PN.length?'<div class="novas" role="alert"><b>'+(PN.length===1?'1 conta aguardando liberação':PN.length+' contas aguardando liberação')+'</b><span class="sub">'+PN.slice(0,5).map(u=>esc(u.nome)).join(', ')+(PN.length>5?' e mais '+(PN.length-5):'')+'</span><div class="acts"><button class="btn" style="margin-top:0" data-rev="1">Revisar agora</button></div></div>':'';
  // celular
  const dm=latest?'<div class="hero"><div class="hl">Última chamada · '+lbl+'</div><div class="hn"><span class="hb">'+sm.pres+'</span><span class="hs">de '+sm.poss+' presentes</span><span class="cp">'+lp+'%</span></div><div class="hm"><i style="width:'+lp+'%"></i></div></div>'
@@ -842,7 +841,7 @@ function vPainel(){
   +'</div>':'';
  const daySummary=latest?'<div class="day-summary"><div class="day-summary-head"><b>Geral do dia da chamada</b><span class="sub">'+dBR(latest)+'</span></div><div class="day-summary-grid"><div><b>'+sm.pres+'</b><span>Presentes</span></div><div><b>'+Math.max(0,sm.poss-sm.pres)+'</b><span>Ausentes</span></div><div><b>'+sm.bib+'</b><span>Bíblias</span></div><div><b>'+sm.vis+'</b><span>Visitantes</span></div><div><b>'+brl(sm.of)+'</b><span>Contribuições</span></div></div></div>':'';
  return faixa+faixaInc(can('alunos'))+'<div class="ph"><div><h2>Visão geral</h2><p class="sub" style="margin:0">Acompanhe a frequência da sua EBD</p></div><span class="dlbl">'+esc(dateLabel)+'</span></div>'
- +'<div class="dm">'+dm+'</div>'+dd+maisF+daySummary
+ +'<div class="dm">'+dm+'</div>'+dd+daySummary
  +'<div class="tl"><span>Por turma'+(latest?' · '+dBR(latest):'')+'</span><span class="cp">'+(ehEquipe()?'Sua turma':'Geral')+' '+(latest?lp:pc)+'%</span></div><div class="list">'+(all.length?(all.filter(({t})=>latest&&S.pres[latest+'|'+t.id]).map(({t})=>{
   const lk=latest+'|'+t.id,le=ex(lk)||{},last=S.pres[lk].length,poss=eleg(t,lk).length,q=poss?Math.round(last/poss*100):0;
   return '<details class="dt"><summary><span>'+esc(t.nome)+'</span><span class="mt"><i style="width:'+q+'%"></i></span><b>'+q+'%</b></summary>'
@@ -1256,8 +1255,7 @@ $('#ficha').addEventListener('click',e=>{
  if(e.target.closest('[data-fpr]')){fechaFicha();irPara('professores')}});
 $('#lupa').addEventListener('click',()=>{const s=document.querySelector('.srch'),on=!s.classList.contains('on');s.classList.toggle('on',on);if(on)$('#busca').focus();else $('#res').hidden=true});
 
-$('#app').addEventListener('click',e=>{if(e.target.closest('[data-goal]'))irPara('alunos');else if(e.target.closest('[data-freq]'))irPara('frequentes');else if(e.target.closest('[data-freqback]'))irPara('painel')});
-$('#app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-freq]')){e.preventDefault();irPara('frequentes')}});
+$('#app').addEventListener('click',e=>{if(e.target.closest('[data-goal]'))irPara('alunos');else if(e.target.closest('[data-freqback]'))irPara('painel')});
 $('#app').addEventListener('click',async e=>{const b=e.target.closest('[data-linkch]');if(!b)return;const a=S.aulas.find(x=>x.id===b.dataset.linkch);if(!a||!minha(a)){toast('Você não pode compartilhar esta chamada');return}b.disabled=true;try{const {data,error}=await sb.rpc('criar_link_chamada',{p_turma_id:a.turma,p_data:a.data});if(error)throw error;const url=new URL('chamada.html',location.href);url.hash=data;try{await navigator.clipboard.writeText(url.href);toast('Link copiado. Funciona só no dia da aula ('+a.data.split('-').reverse().join('/')+') e pode ser aberto mais de uma vez.')}catch(_){window.prompt('Copie o link da chamada (vale só no dia da aula):',url.href)}}catch(err){console.error(err);toast(err&&err.message&&/aula|compartilhar|Acesso/i.test(err.message)?err.message:'Não foi possível criar o link. Confira se chamada-sem-login.sql foi aplicado no Supabase.')}finally{b.disabled=false}});
 function render(){
  S.turmas.forEach(t=>t.alunos.sort((x,y)=>String(x.nome||'').localeCompare(String(y.nome||''),'pt-BR',{sensitivity:'base'})));
