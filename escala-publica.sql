@@ -1,5 +1,7 @@
 -- Atualiza public.escala_publica() para mostrar cada professor nas turmas
 -- atribuídas em turmasProfessor, não na turma em que está cadastrado como aluno.
+-- A opção semProf afeta apenas títulos dos alunos; ela não deve ocultar
+-- professores atribuídos à turma no organograma público.
 -- Para registros antigos sem esse campo, usa as turmas onde há aulas agendadas
 -- para o professor até que o cadastro de turmas de ensino seja preenchido.
 
@@ -29,19 +31,18 @@ as $function$
         'lider2', (select p.nome from pessoas p where p.id = t.dados->>'lider2' limit 1),
         'sec1',   (select p.nome from pessoas p where p.id = t.dados->>'sec1' limit 1),
         'sec2',   (select p.nome from pessoas p where p.id = t.dados->>'sec2' limit 1),
-        'professores', case when coalesce((t.dados->>'semProf')::boolean,false) then '[]'::jsonb
-          else coalesce((
-            select jsonb_agg(distinct p.nome order by p.nome)
-            from pessoas p
-            where p.professor and
-              case
-                when jsonb_typeof(p.turmas_ensino)='array' then p.turmas_ensino ? t.id
-                else exists (
-                  select 1 from public.aulas ag
-                  where ag.dados->>'prof'=p.nome and ag.dados->>'turma'=t.id
-                )
-              end
-          ),'[]'::jsonb) end
+        'professores', coalesce((
+          select jsonb_agg(distinct p.nome order by p.nome)
+          from pessoas p
+          where p.professor and
+            case
+              when jsonb_typeof(p.turmas_ensino)='array' then p.turmas_ensino ? t.id
+              else exists (
+                select 1 from public.aulas ag
+                where ag.dados->>'prof'=p.nome and ag.dados->>'turma'=t.id
+              )
+            end
+        ),'[]'::jsonb)
       ) order by t.id) from public.turmas t), '[]'::jsonb),
     'aulas', coalesce((
       select jsonb_agg(jsonb_build_object(
