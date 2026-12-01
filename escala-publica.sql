@@ -49,7 +49,7 @@ as $function$
         'prof', nullif(a.dados->>'prof',''), 'tema', coalesce(a.dados->>'tema',''))
         order by a.dados->>'data')
       from public.aulas a
-      where (a.dados->>'data') ~ '^\\d{4}-\\d{2}-\\d{2}$'
+      where (a.dados->>'data') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
         and (a.dados->>'data')::date >= (now() at time zone 'America/Sao_Paulo')::date - 120), '[]'::jsonb)
   );
 $function$;
