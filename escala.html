@@ -39,7 +39,7 @@ header b{font:600 19px/1.2 Outfit,Figtree,system-ui,sans-serif;display:block}hea
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 2px 0;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;background:var(--c)}
 .aula{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.aula .topicos{font-size:14px;color:var(--muted);white-space:pre-line;margin-top:4px}
+.aula details.topicos{font-size:13px;color:var(--muted);margin-top:5px}.aula details.topicos summary{cursor:pointer;font-weight:500}.aula details.topicos div{white-space:pre-line;font-size:14px;margin-top:6px}
 .aula b{display:block}.aula span{display:block}.aula small{color:var(--muted);font-size:14px}
 .vazio{color:var(--muted);padding:18px 4px}
 .skel{height:300px;border-radius:18px;background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
@@ -111,7 +111,7 @@ function filtros(){
  $('#fT').onchange=e=>{fT=e.target.value;sel='';draw()};$('#fP').onchange=e=>{fP=e.target.value;sel='';draw()};
 }
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
-const aulaHtml=a=>'<article class="aula" style="--c:'+cor(a.turma)+'"><div><b>'+esc(turmaNome(a.turma))+'</b>'+(a.tema?'<span>'+esc(a.tema)+'</span>':'')+(a.topicos?'<div class="topicos">'+esc(a.topicos)+'</div>':'')+'<small>Professor(a): '+(a.prof?esc(a.prof):'a definir')+'</small></div></article>';
+const aulaHtml=a=>'<article class="aula" style="--c:'+cor(a.turma)+'"><div><b>'+esc(turmaNome(a.turma))+'</b>'+(a.tema?'<span>'+esc(a.tema)+'</span>':'')+(a.topicos?'<details class="topicos"><summary>Ver tópicos</summary><div>'+esc(a.topicos)+'</div></details>':'')+'<small>Professor(a): '+(a.prof?esc(a.prof):'a definir')+'</small></div></article>';
 function calendario(){
  const A=lista(),por={};A.forEach(a=>(por[a.data]=por[a.data]||[]).push(a));
  const pref=ym.y+'-'+pad(ym.m+1)+'-',dias=new Date(ym.y,ym.m+1,0).getDate(),hj=hojeS(),set=new Set(Object.keys(por).filter(k=>k.startsWith(pref)));
