@@ -46,7 +46,7 @@ as $function$
     'aulas', coalesce((
       select jsonb_agg(jsonb_build_object(
         'data', a.dados->>'data', 'turma', a.dados->>'turma',
-        'prof', nullif(a.dados->>'prof',''), 'tema', coalesce(a.dados->>'tema',''))
+        'prof', nullif(a.dados->>'prof',''), 'tema', coalesce(a.dados->>'tema',''), 'topicos', coalesce(a.dados->>'topicos',''))
         order by a.dados->>'data')
       from public.aulas a
       where (a.dados->>'data') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
