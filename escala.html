@@ -17,7 +17,7 @@ button,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .wrap{max-width:1100px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}
 header{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
-.logo{width:44px;height:44px;border-radius:14px;background:var(--amber);color:#21150e;display:grid;place-items:center;font-size:22px;flex:none}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--amber);color:#21150e;display:grid;place-items:center;font-size:22px;flex:none}.logo svg{width:24px;height:24px}
 header b{font:600 19px/1.2 Outfit,Figtree,system-ui,sans-serif;display:block}header small{color:var(--muted);font-size:13px}
 .tabs{display:inline-flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
 .tabs button{border:0;background:transparent;padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:500;color:var(--muted)}
@@ -83,7 +83,7 @@ footer{color:var(--muted);font-size:13px;margin-top:26px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script></head>
 <body><main class="wrap">
-<header><div class="logo">♨</div><div><b>Escala dos professores</b><small>Escola Bíblica Dominical · EBD IADP</small></div></header>
+<header><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z"/></svg></div><div><b>Escala dos professores</b><small>Escola Bíblica Dominical · EBD IADP</small></div></header>
 <div class="tabs" role="tablist" aria-label="Seções"><button role="tab" id="tb-calendario" data-view="calendario" aria-selected="true">Calendário</button><button role="tab" id="tb-organograma" data-view="organograma" aria-selected="false">Organograma</button></div>
 <div class="filters" id="filtros"></div>
 <section id="app" aria-live="polite"><div class="skel" role="status" aria-label="Carregando"></div></section>
