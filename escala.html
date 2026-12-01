@@ -87,7 +87,7 @@ footer{color:var(--muted);font-size:13px;margin-top:26px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script></head>
 <body><main class="wrap">
 <header><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z"/></svg></div><div><b>Escala dos professores</b><small>Escola Bíblica Dominical · EBD IADP</small></div></header>
-<div class="tabs" role="tablist" aria-label="Seções"><button role="tab" id="tb-calendario" data-view="calendario" aria-selected="true">Calendário</button><button role="tab" id="tb-organograma" data-view="organograma" aria-selected="false">Organograma</button><button role="tab" id="tb-cafe" data-view="cafe" aria-selected="false">Escala do Café</button><button role="tab" id="tb-superintendencia" data-view="superintendencia" aria-selected="false">Escala Superintendência</button></div>
+<div class="tabs" role="tablist" aria-label="Seções"><button role="tab" id="tb-calendario" data-view="calendario" aria-selected="true">Calendário</button><button role="tab" id="tb-organograma" data-view="organograma" aria-selected="false">Organograma</button><button role="tab" id="tb-cafe" data-view="cafe" aria-selected="false">Escala do Café</button><button role="tab" id="tb-superintendencia" data-view="superintendencia" aria-selected="false">Superintendência</button></div>
 <div class="filters" id="filtros"></div>
 <section id="app" aria-live="polite"><div class="skel" role="status" aria-label="Carregando"></div></section>
 <footer>Escala atualizada pela equipe da EBD. Se houver mudança de última hora, confirme com a liderança da turma.</footer>
@@ -134,7 +134,7 @@ function escalaCafe(){
  return '<div class="card"><div class="cal-head"><h2>Escala do Café</h2></div><div class="doms">'+cards+'</div><p class="sub" style="margin:12px 2px 0">No 5º domingo do mês, Carvalhos da Justiça e Escolhidas ficam responsáveis em conjunto.</p></div>';
 }
 function escalaSuperintendencia(){
- const escala=[['1º domingo','Bruno'],['2º domingo','Missionária Rosemeire'],['3º domingo','Pastora Jane'],['4º domingo','Cooperadora Priscila Santos'],['5º domingo','Bruno e Pastora Jane']];
+ const escala=[['1º domingo','Bruno'],['2º domingo','Miss. Rosemeire'],['3º domingo','Pra. Jane'],['4º domingo','Coop. Priscila Santos'],['5º domingo','Bruno e Pra. Jane']];
  const cards=escala.map(([dia,nome],i)=>'<article class="dom"><header><b>'+dia+'</b></header><article class="aula" style="--c:var(--c'+(i%6)+')"><div><b>'+esc(nome)+'</b></div></article></article>').join('');
  return '<div class="card"><div class="cal-head"><h2>Escala Superintendência</h2></div><div class="doms">'+cards+'</div></div>';
 }
