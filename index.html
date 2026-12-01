@@ -600,7 +600,7 @@ const info=a=>{const p=[];if(a.nasc)p.push('Nasc. '+a.nasc.split('-').reverse().
  {const pf=ehProf()?[]:pendInfo(a);if(pf.length)p.push('<span style="color:var(--bad);font-weight:700">Falta preencher: '+pf.join(', ')+'</span>')}
  return p.length?'<span class="sub" style="display:block">'+p.join(' · ')+'</span>':''};
 const NOMES_T=['desbravadores','chamados por deus','bereanos','escolhidas','carvalhos da justiça'],TIT_C={'Pr.':'pr','Pra.':'pra','Miss.':'miss','Pb.':'pb','Coop.':'coop','Dc.':'dc','Membro':'mem'};
-const corT=t=>{const i=NOMES_T.indexOf(String(t.nome||'').trim().toLowerCase());if(i>=0)return i;let h=0;String(t.id).split('').forEach(c=>{h=(h*31+c.charCodeAt(0))>>>0});return 5+h%2};
+const corT=t=>{const nome=String(t.nome||'').trim().toLowerCase(),i=NOMES_T.findIndex(n=>nome===n||nome.startsWith(n+' '));if(i>=0)return i;let h=0;String(t.id).split('').forEach(c=>{h=(h*31+c.charCodeAt(0))>>>0});return 5+h%2};
 const tagT=t=>'<span class="tag ct'+corT(t)+'">'+esc(t.nome)+'</span>';
 const tagTit=v=>'<span class="tag tt tt-'+(TIT_C[v]||'mem')+'">'+esc(v)+'</span>';
 const ehAdm=()=>!!me&&me.perfil==='admin';
