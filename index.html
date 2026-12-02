@@ -577,13 +577,13 @@ async function checaNovas(){if(vendo||!me||me.perfil!=='admin'||pend||document.v
  try{const antes=pendentes().map(u=>u.id).join();await pullUsers();avisaNovas();
   const ae=document.activeElement;if(pendentes().map(u=>u.id).join()!==antes&&!editU&&(!ae||!/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}catch(x){}finally{vendo=false}}
 setInterval(checaNovas,60000);
-const SUBS=[['painel','Dashboard'],['avisos','Avisos'],['chamada','Chamada'],['agenda','Agenda'],['registro','Histórico'],['faltas','Faltas'],['relatorio','Relatório'],['financeiro','Financeiro'],['turmas','Turmas'],['alunos','Alunos'],['inscricoes','Inscrições'],['professores','Professores'],['frequentes','Mais frequentes'],['cadastro','Cadastro'],['usuarios','Usuários'],['auditoria','Auditoria'],['backup','Backup']],GROUP=SUBS.map(x=>x[0]);let sub='chamada';
+const SUBS=[['painel','Dashboard'],['avisos','Avisos'],['chamada','Chamada'],['agenda','Agenda'],['registro','Histórico'],['faltas','Faltas'],['relatorio','Relatório'],['financeiro','Financeiro'],['turmas','Turmas'],['alunos','Alunos'],['inscricoes','Inscrições'],['frequentes','Mais frequentes'],['cadastro','Cadastro'],['usuarios','Usuários'],['auditoria','Auditoria'],['backup','Backup']],GROUP=SUBS.map(x=>x[0]);let sub='chamada';
 // Abas principais e as sub-abas de cada uma (a chave 'grupo' é a aba Gerenciar)
-const GRUPOS=[['g-painel','Dashboard',['painel','avisos']],['g-aulas','Aulas',['chamada','agenda']],['g-controle','Controle',['faltas','registro','relatorio','turmas','alunos','inscricoes','professores','cadastro','financeiro']],['grupo','Gerenciar',['usuarios','auditoria','backup']]],subG={},grupoDe=v=>GRUPOS.find(g=>g[2].includes(v)),subLabel=v=>(SUBS.find(x=>x[0]===v)||[0,v])[1];
+const GRUPOS=[['g-painel','Dashboard',['painel','avisos']],['g-aulas','Aulas',['chamada','agenda']],['g-controle','Controle',['faltas','registro','relatorio','turmas','alunos','inscricoes','cadastro','financeiro']],['grupo','Gerenciar',['usuarios','auditoria','backup']]],subG={},grupoDe=v=>GRUPOS.find(g=>g[2].includes(v)),subLabel=v=>(SUBS.find(x=>x[0]===v)||[0,v])[1];
 let regF='',delV='',delA='',delG='',editA='',editT='',editH='',delH='',editV='',editG='',workH=new Set(),selA='',delT='',viewA='';let view='painel',cur=S.turmas[0]?S.turmas[0].id:'',work=null,workJ={},workHJ={};
 const expT=new Set();
-let expP=false,expF=false,editTurmasProf='';const opP=new Set();
-let filtroAlunosTurma='',filtroProfessoresTurma='';
+let expF=false;const opP=new Set();
+let filtroAlunosTurma='';
 $('#app').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.pn){d.open?opP.add(d.dataset.pn):opP.delete(d.dataset.pn)}},true);
 // Modo escuro: escolha salva no aparelho; sem escolha, segue o tema do sistema.
 const metaTc=document.querySelector('meta[name="theme-color"]');
@@ -716,7 +716,7 @@ function vLogin(){
  return '<h2>Entrar</h2>'+L('lg','E-mail','email','username')+L('ls','Senha','password','current-password')+'<button class="btn full" id="entrar">Entrar</button><div class="acts"><button class="tg" id="irCriar">Criar conta</button><button class="tg" id="esqueci">Esqueci a senha</button></div>'}
 function edUiU(u){return '<div class="item"><label for="eun" style="margin-top:0">Nome</label><input id="eun" value="'+esc(u.nome)+'"><label for="eup">Perfil</label><select id="eup">'+pOpts(u.perfil)+'</select><div id="eulw"><label for="eul">Aluno(a) vinculado(a)</label><select id="eul">'+alOpts(u.aluno_id||'')+'</select><p class="sub">O vínculo vale para administrador, secretário(a) e professor(a). Um líder também deve ser vinculado ao seu cadastro de aluno. No perfil professor(a), a pessoa passa a ver e fazer chamada apenas das aulas em que é o(a) professor(a).</p></div><div id="eutw"'+(u.perfil==='lider'||u.perfil==='secretario'?'':' hidden')+'><p class="sub" style="margin:14px 0 6px;font-weight:500;color:var(--ink)">Turmas vinculadas</p>'+S.turmas.map(t=>'<label class="chkl"><input type="checkbox" data-tur="'+esc(t.id)+'" value="'+esc(t.id)+'"'+(turmasDe(u).includes(t.id)?' checked':'')+'>'+esc(t.nome)+'</label>').join('')+'<p class="sub">Líder e secretário(a) veem e acompanham apenas as turmas marcadas: dashboard, chamada, agenda, histórico e faltas. Também podem agendar aulas e cadastrar novos alunos nelas. Dá para marcar mais de uma turma.</p></div>'+(extraCol?'<label class="chkl"><input type="checkbox" id="eutes"'+(temTes(u)?' checked':'')+'>Também é Tesoureiro(a)</label><p class="sub">Dá acesso ao Financeiro, além do perfil escolhido acima. Para quem só cuida do financeiro, use o perfil Professor(a) sem vínculo e marque esta opção.</p>':'')+'<label class="chkl"><input type="checkbox" id="eua"'+(u.ativo!==false||ehPend(u)?' checked':'')+'>Ativo</label><div class="acts"><button class="btn" style="margin-top:0" data-uek="'+u.id+'">Salvar</button><button class="tg" data-uno="1">Cancelar</button></div></div>'}
 function vUsuarios(){
- return '<h2>Usuários'+selo(pendentes().length)+'</h2><p class="sub">Só o administrador cria, edita e exclui usuários e faz os vínculos. O administrador acessa tudo. Professor(a), vinculado a um aluno, vê e faz chamada só das próprias aulas. Líder e secretário(a), vinculados a uma turma, têm acesso a tudo dessa turma (chamada, agenda, histórico, faltas, alunos, professores, cadastro e avisos), mas só dela.</p><div class="list">'
+ return '<h2>Usuários'+selo(pendentes().length)+'</h2><p class="sub">Só o administrador cria, edita e exclui usuários e faz os vínculos. O administrador acessa tudo. Professor(a), vinculado a um aluno, vê e faz chamada só das próprias aulas. Líder e secretário(a), vinculados a uma turma, têm acesso a tudo dessa turma (chamada, agenda, histórico, faltas, alunos, turmas, cadastro e avisos), mas só dela.</p><div class="list">'
  +S.usuarios.map((u,i)=>[u,i]).sort((a,b)=>(ehPend(b[0])-ehPend(a[0]))||a[1]-b[1]).map(x=>x[0]).map(u=>editU===u.id?edUiU(u):'<div class="item al'+(u.ativo===false&&!ehPend(u)?' off':'')+'"><span>'+esc(u.nome)+(ehPend(u)?' <span class="tag">Aguardando aprovação</span>':'')+(u.id===me.id?' <span class="tag">Você</span>':'')+'<span class="sub" style="display:block">@'+esc(u.login)+' · '+pRot(u)+(u.ativo===false&&!ehPend(u)?' · Inativo'+(aprovCol?'':' ou aguardando aprovação'):'')+vinc(u)+'</span></span>'
   +(delU===u.id?'<span class="acts" style="margin:0"><span class="sub">Excluir?</span><button class="tg bad" data-uok="'+u.id+'">Confirmar</button><button class="tg" data-uno="1">Cancelar</button></span>':(ehPend(u)?'<button class="tg" data-ue="'+u.id+'">Liberar</button>':'')+'<details class="more"><summary aria-label="Mais opções">⋯</summary><div class="menu"><button class="tg" data-ue="'+u.id+'">Editar</button>'+(u.id===me.id?'':'<button class="tg bad" data-ud="'+u.id+'">Excluir</button>')+'</div></details>')+'</div>').join('')+'</div>'
  +'<div class="sec"><h2>Novas pessoas</h2><p class="sub">Quem precisa de acesso toca em <b>Criar conta</b> na tela de entrada. A conta aparece aqui no topo, como <b>Aguardando aprovação</b>: toque em <b>Liberar</b> (ou ⋯ › Editar), escolha o perfil, faça os vínculos e confira se <b>Ativo</b> está marcado. Para apagar o login por completo, exclua também em Authentication › Users no Supabase.</p></div>'}
@@ -882,6 +882,21 @@ const CARGOS_TURMA={
 };
 const chaveTurma=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function cargosDaTurma(t){const n=chaveTurma(t.nome);return CARGOS_TURMA[Object.keys(CARGOS_TURMA).find(k=>chaveTurma(k)===n)]||[]}
+const CARGOS_PROFESSORES_TURMA=new Set(['professoras-ebd','professores-ebd','professor-ebd']);
+function idsProfessoresTurma(t,cargos=t.cargos){return [...new Set(cargosDaTurma(t).filter(([k])=>CARGOS_PROFESSORES_TURMA.has(k)).flatMap(([k])=>Array.isArray(cargos&&cargos[k])?cargos[k]:[]))]}
+function sincronizaProfessoresTurma(t,cargos){
+ const novos=new Set(idsProfessoresTurma(t,cargos)),atuais=new Set(idsProfessoresTurma(t,t.cargos));
+ if(!novos.size&&!atuais.size)return;
+ const candidatos=new Set([...atuais,...novos]);
+ S.turmas.forEach(u=>u.alunos.forEach(a=>{
+  const legado=Array.isArray(a.turmasProfessor)?a.turmasProfessor.includes(t.id):S.aulas.some(g=>g.turma===t.id&&g.prof===nm(a));
+  if(legado)candidatos.add(a.id);
+ }));
+ candidatos.forEach(id=>{const p=alunoDe(id);if(!p)return;
+  const classes=Array.isArray(p.a.turmasProfessor)?[...p.a.turmasProfessor]:[...new Set(S.aulas.filter(g=>g.prof===nm(p.a)&&turma(g.turma)).map(g=>g.turma))];
+  p.a.turmasProfessor=novos.has(id)?[...new Set([...classes,t.id])]:classes.filter(x=>x!==t.id);
+ });
+}
 function preparaCargosTurma(t){
  if(!t.cargos||typeof t.cargos!=='object')t.cargos={};
  const defs=cargosDaTurma(t),lider=defs.find(([k])=>k.startsWith('lider')),secretaria=defs.find(([k])=>k==='secretaria');
@@ -895,7 +910,7 @@ function cargosSel(t){
  return defs.map(([k,label])=>{
   const atuais=t.cargos[k]||[],nome=pessoasDoCargo(t,k),opcoes=S.turmas.map(x=>{const L=x.alunos.filter(a=>!a.arq&&(!ehEquipe()||tOk(x.id)||atuais.includes(a.id)));return L.length?'<div class="sub" style="margin:8px 0 4px;font-weight:600">'+esc(x.nome)+'</div>'+L.map(a=>'<label class="chkl"><input type="checkbox" data-cargo-person="'+esc(k)+'" value="'+esc(a.id)+'"'+(atuais.includes(a.id)?' checked':'')+'> '+esc(nm(a))+'</label>').join(''):''}).join('');
   return '<details class="item" style="padding:10px 12px"><summary style="cursor:pointer"><b>'+esc(label)+'</b><span class="sub" style="display:block">'+(nome.length?nome.map(esc).join(', '):'Ninguém selecionado')+'</span></summary><div style="margin-top:8px">'+(opcoes||'<span class="sub">Cadastre alunos para selecionar.</span>')+'</div></details>'
- }).join('')+'<p class="sub">Abra cada função e marque uma ou mais pessoas cadastradas. A pessoa pode estar em outra turma.</p>'}
+ }).join('')+'<p class="sub">Abra cada função e marque uma ou mais pessoas cadastradas. A pessoa pode estar em outra turma. Os cargos de professores da EBD também definem em quais turmas esses professores podem ser escalados na agenda.</p>'}
 function edUiT(t){return '<div class="item"><label for="etn" style="margin-top:0">Nome da turma</label><input id="etn" value="'+esc(t.nome)+'"'+(ehGestor()?'':' disabled')+'><label class="chkl"><input type="checkbox" id="etr"'+(t.exigeResp?' checked':'')+'>Exige responsável no cadastro dos alunos</label><label class="chkl"><input type="checkbox" id="etsp"'+(t.semProf?' checked':'')+'>Sem título nem marcação de professor(a) nos alunos</label>'+cargosSel(t)+'<div class="acts"><button class="btn" style="margin-top:0" data-etok="'+t.id+'">Salvar</button><button class="tg" data-etno="1">Cancelar</button></div></div>'}
 function delUi(a,extra){return delA===a.id?'<span class="acts" style="margin:0"><span class="sub">Excluir de vez?</span><button class="tg bad" data-delaok="'+a.id+'">Confirmar</button><button class="tg" data-delano="1">Cancelar</button></span>':'<details class="more"><summary aria-label="Mais opções">⋯</summary><div class="menu">'+extra+'<button class="tg" data-eda="'+a.id+'">Editar</button><button class="tg bad" data-dela="'+a.id+'">Excluir</button></div></details>'}
 function acomp(a,t){
@@ -969,36 +984,13 @@ function vAvisos(){
  +'<p class="note">Protótipo: os dados ficam só neste aparelho. Na versão real, todos os membros verão os mesmos avisos.</p>';
 }
 
-function profs(){const m=new Set();S.turmas.forEach(t=>{t.alunos.filter(a=>a.professor&&!a.arq).forEach(a=>m.add(nm(a)));});return [...m].sort()}
+function profs(){const m=new Set();S.turmas.forEach(t=>{t.alunos.filter(a=>a.professor&&!a.arq).forEach(a=>m.add(nm(a)));idsProfessoresTurma(t).forEach(id=>{const p=alunoDe(id);if(p&&!p.a.arq)m.add(nm(p.a))})});return [...m].sort((a,b)=>a.localeCompare(b,'pt-BR'))}
 function edUiG(x){const P=profs(),lock=!!S.pres[aulaKey(x)],dis=lock?' disabled':'',L=x.prof&&!P.includes(x.prof)?[x.prof].concat(P):P;
  return '<div class="item"><label for="egt" style="margin-top:0">Turma</label><select id="egt"'+dis+'>'+opts(x.turma)+'</select><label for="egd">Data</label><input id="egd" type="date" value="'+esc(x.data)+'"'+dis+'>'
  +(lock?'<p class="sub">Esta aula já tem chamada salva. Para mudar a turma ou a data, exclua a chamada no Histórico.</p>':'')
  +'<label for="egp">Professor(a)</label><select id="egp"><option value="">A definir</option>'+L.map(n=>'<option value="'+esc(n)+'"'+(n===x.prof?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'
  +'<label for="egm">Tema da aula</label><input id="egm" value="'+esc(x.tema)+'"><label for="egtp">Tópicos (opcional)</label><textarea id="egtp" placeholder="Um tópico por linha">'+esc(x.topicos||'')+'</textarea>'
  +'<div class="acts"><button class="btn" style="margin-top:0" data-egok="'+x.id+'">Salvar</button><button class="tg" data-egno="1">Cancelar</button></div></div>'}
-function turmasProfessor(a){const ids=Array.isArray(a.turmasProfessor)?a.turmasProfessor:[...new Set(S.aulas.filter(g=>g.prof===nm(a)&&turma(g.turma)).map(g=>g.turma))];return ids.map(id=>turma(id)).filter(Boolean).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'))}
-function editorTurmasProfessor(a,selecionadas){return '<div class="item" data-turmas-prof-editor="'+a.id+'"><b>Turmas em que dá aula</b><p class="sub">Marque todas as turmas em que este professor ensina.</p>'+TV().map(t=>'<label class="chkl"><input type="checkbox" data-turma-professor value="'+t.id+'"'+(selecionadas.some(x=>x.id===t.id)?' checked':'')+'>'+esc(t.nome)+'</label>').join('')+'<div class="acts"><button type="button" class="btn" data-save-turmas-prof="'+a.id+'">Salvar turmas</button><button type="button" class="tg" data-cancel-turmas-prof="1">Cancelar</button></div></div>'}
-function vProfessores(){
- const hoje=ymd(today),lista=[];
- S.turmas.forEach(t=>t.alunos.filter(a=>a.professor&&!a.arq).forEach(a=>lista.push({a,t})));
- lista.sort((x,y)=>x.a.nome.localeCompare(y.a.nome,'pt-BR',{sensitivity:'base'}));
- const listaFiltrada=lista.filter(({a})=>!filtroProfessoresTurma||turmasProfessor(a).some(t=>t.id===filtroProfessoresTurma));
- const turmasOrdenadas=TV().slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{sensitivity:'base'}));
- const filtro='<div class="noprint" style="margin:8px 0 12px"><label for="filtro-professores-turma">Filtrar por turma em que dá aula</label><select id="filtro-professores-turma"><option value="">Todas as turmas</option>'+turmasOrdenadas.map(t=>'<option value="'+esc(t.id)+'"'+(filtroProfessoresTurma===t.id?' selected':'')+'>'+esc(t.nome)+'</option>').join('')+'</select></div>';
- const semProf=S.aulas.filter(g=>g.data>=hoje&&!g.prof&&turma(g.turma)&&minha(g)&&(!filtroProfessoresTurma||g.turma===filtroProfessoresTurma)).length;
- const card=({a,t})=>{const n=nm(a),minhas=S.aulas.filter(g=>g.prof===n&&turma(g.turma)&&minha(g)&&(!filtroProfessoresTurma||g.turma===filtroProfessoresTurma)),todasTurmasAula=turmasProfessor(a),turmasAula=todasTurmasAula.filter(t=>!filtroProfessoresTurma||t.id===filtroProfessoresTurma),
-   prox=minhas.filter(g=>g.data>=hoje).sort((x,y)=>x.data.localeCompare(y.data)),dadas=minhas.filter(g=>g.data<hoje).length;
-  return '<details class="dt" data-pn="'+a.id+'"'+(opP.has(a.id)?' open':'')+'><summary><span><b style="display:inline">'+esc(n)+'</b>'+(a.ativo===false?' <span class="tag">Inativo</span>':'')
-   +'<span class="sub" style="display:block;margin-top:4px">Dá aula em: '+(turmasAula.length?turmasAula.map(tagT).join(' '):'<span class="tag">Sem turma atribuída</span>')+'</span>'
-   +'<span class="sub" style="display:block">'+(prox.length?prox.length+' aula(s) agendada(s)':'Nenhuma aula agendada')+' · '+dadas+' aula(s) já ministrada(s)'+(ehEquipe()?' · contagem só da sua turma':'')+'</span></span></summary>'
-   +(ehGestor()?'<div class="acts noprint" style="margin:8px 12px"><button type="button" class="tg" data-edit-turmas-prof="'+a.id+'">Editar turmas</button></div>':'')
-   +(editTurmasProf===a.id?editorTurmasProfessor(a,todasTurmasAula):'')
-   +(prox.length?prox.map(g=>'<div class="item"><b style="display:inline;text-transform:capitalize">'+fmtD(g.data)+'</b> · '+esc(turma(g.turma).nome)+'<div class="sub">'+esc(g.tema||'Sem tema')+'</div>'+(g.topicos?'<div class="sub" style="white-space:pre-line">'+esc(g.topicos)+'</div>':'')+'</div>').join(''):'<div class="item sub">Nenhuma aula agendada para este professor'+(ehEquipe()?' na sua turma':'')+'.</div>')+'</details>'};
- const LIM=3,mais=listaFiltrada.length>LIM,aberta=expP,vis=mais&&!aberta?listaFiltrada.slice(0,LIM):listaFiltrada;
- return '<h2>Professores</h2><p class="sub">Turmas de ensino atribuídas ao professor. Uma pessoa pode ensinar em várias turmas.</p><div class="acts noprint"><button type="button" class="tg" onclick="window.print()">Imprimir lista de professores</button></div>'
-  +filtro+'<div class="tot" role="group" aria-label="Total de professores"><b>Total de professores</b><div class="tgrid"><div><span class="n">'+listaFiltrada.length+'</span><span class="l">Professores na lista</span></div>'+turmasOrdenadas.map(t=>'<div><span class="n">'+lista.filter(({a})=>turmasProfessor(a).some(x=>x.id===t.id)).length+'</span><span class="l">'+esc(t.nome)+'</span></div>').join('')+'</div></div>'
-  +(semProf?'<p class="sub" style="margin:6px 0 0">'+semProf+' aula(s) agendada(s) ainda sem professor definido.</p>':'')
-  +'<div class="sec"><div class="list">'+(listaFiltrada.length?vis.map(card).join('')+(mais?'<div class="item" style="text-align:center"><button class="tg" data-vp="1">'+(aberta?'Mostrar menos':'Ver todos ('+listaFiltrada.length+')')+'</button></div>':''):'<div class="item sub">'+(lista.length?'Nenhum professor atribuído a esta turma.':'Nenhum professor cadastrado. Marque "também é professor(a)" no Cadastro de aluno.')+'</div>')+'</div></div>'+rosterPrint('Lista de professores',['Nome','Turmas em que dá aula','Situação'],listaFiltrada.map(({a})=>[nm(a),turmasProfessor(a).map(t=>t.nome).join(', ')||'Sem turma atribuída',a.ativo===false?'Inativo':'Ativo']))}
 function vAgenda(){
  const hoje=ymd(new Date()),P=profs();
  const card=x=>{if(editG===x.id)return edUiG(x);const t=turma(x.turma),dl=new Date(x.data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
@@ -1137,7 +1129,7 @@ async function confirmarImportacaoArquivo(){
 // Atualização automática dos dados: a cada 60 s, só com o app visível, online e sem ninguém digitando ou com algo por salvar.
 // Se qualquer alteração local acontecer enquanto os dados são buscados, a atualização é descartada (nada do usuário se perde).
 let atualizando=false;
-const VIEWS_LIVRES=['painel','chamada','registro','faltas','relatorio','turmas','alunos','inscricoes','professores','auditoria'];
+const VIEWS_LIVRES=['painel','chamada','registro','faltas','relatorio','turmas','alunos','inscricoes','auditoria'];
 const ocupado=()=>{const ae=document.activeElement;
  if(!me||pend||saveErr||fileImportBusy||selA||work||workH.size||editA||editT||editH||editV||editG||editU||delV||delA||delG||delH||delT||delU)return true;
  if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return true;
@@ -1176,7 +1168,6 @@ mais:'<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
 avisos:'<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
 faltas:'<path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/>',
 relatorio:'<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/><path d="M9 13h6"/><path d="M9 17h6"/>',
-professores:'<path d="M22 9l-10 -4l-10 4l10 4l10 -4v6"/><path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4"/>',
 cadastro:'<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M16 19h6"/><path d="M19 16v6"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4"/>',
 usuarios:'<path d="M5 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
 auditoria:'<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>',
@@ -1261,7 +1252,7 @@ function fichaHtml(id){
   if(Object.keys(porT).length)h+='<div class="sub" style="margin-top:8px">'+Object.entries(porT).map(([k,v])=>esc(k)+' ('+v+')').join(' · ')+'</div>';
   h+='<div class="list" style="margin-top:10px">'+(prox.length?'<div class="item sub" style="padding-bottom:4px">Próximas aulas</div>'+prox.slice(0,5).map(row).join(''):'')+(dadas.length?'<div class="item sub" style="padding-bottom:4px">Últimas aulas dadas</div>'+mostra.map(row).join('')+(dadas.length>8?'<div class="item" style="text-align:center"><button class="tg" data-ftodas="1">'+(fichaTodas?'Mostrar menos':'Ver todas ('+dadas.length+')')+'</button></div>':''):(prox.length?'':'<div class="item sub">Nenhuma aula registrada para este professor ainda.</div>'))+'</div>';
  }
- h+='<div class="acts noprint" style="margin-top:14px"><button class="btn" data-fprint="1">Imprimir relatório</button>'+(can('alunos')?'<button class="btn" data-fal="'+esc(t.id)+'">Abrir em Alunos</button>':'')+(a.professor&&can('professores')?'<button class="tg" data-fpr="1">Ver em Professores</button>':'')+'</div>';
+  h+='<div class="acts noprint" style="margin-top:14px"><button class="btn" data-fprint="1">Imprimir relatório</button>'+(can('alunos')?'<button class="btn" data-fal="'+esc(t.id)+'">Abrir em Alunos</button>':'')+'</div>';
  return h}
 function abreFicha(id){fichaId=id;fichaTodas=false;desenhaFicha();$('#ficha').hidden=false;const b=$('#ficha [data-fclose]');if(b)b.focus()}
 function desenhaFicha(){$('#ficha').innerHTML='<div class="fbk" data-fclose="1"></div><div class="fsh" role="dialog" aria-modal="true" aria-label="Ficha do aluno">'+fichaHtml(fichaId)+'</div>'}
@@ -1276,7 +1267,7 @@ $('#ficha').addEventListener('click',e=>{
  if(e.target.closest('[data-fclose]')){fechaFicha();return}
  if(e.target.closest('[data-ftodas]')){fichaTodas=!fichaTodas;const sc=$('#ficha .fsh').scrollTop;desenhaFicha();$('#ficha .fsh').scrollTop=sc;return}
  const al=e.target.closest('[data-fal]');if(al){cur=al.dataset.fal;fechaFicha();irPara('alunos');return}
- if(e.target.closest('[data-fpr]')){fechaFicha();irPara('professores')}});
+ });
 $('#lupa').addEventListener('click',()=>{const s=document.querySelector('.srch'),on=!s.classList.contains('on');s.classList.toggle('on',on);if(on)$('#busca').focus();else $('#res').hidden=true});
 
 $('#app').addEventListener('click',e=>{if(e.target.closest('[data-goal]'))irPara('alunos');else if(e.target.closest('[data-freqback]'))irPara('painel')});
@@ -1285,9 +1276,10 @@ function render(){
  S.turmas.forEach(t=>t.alunos.sort((x,y)=>String(x.nome||'').localeCompare(String(y.nome||''),'pt-BR',{sensitivity:'base'})));
  const nv=document.querySelector('nav');
  if(!me){nv.style.display='none';$('#sub').hidden=true;$('#hd').textContent=''+dateLabel;$('#app').innerHTML=vLogin();return}
+ if(view==='professores')view='turmas';
  nv.style.display='';if(!can(view))view=can('painel')?'painel':'chamada';montaNav();
  $('#hd').textContent=dateLabel;montaTopo();
- $('#app').innerHTML=view==='agenda'?vAgenda():view==='painel'?vPainel():view==='faltas'?vFaltas():view==='registro'?vRegistro():view==='chamada'?vChamada():view==='turmas'?vTurmas():view==='alunos'?vAlunos():view==='inscricoes'?vInscricoes():view==='professores'?vProfessores():view==='cadastro'?vCadastro():view==='usuarios'?vUsuarios():view==='relatorio'?vRelatorio():view==='auditoria'?vAuditoria():view==='backup'?vBackup():view==='frequentes'?vFrequentes():view==='financeiro'?vFinanceiro():vAvisos();
+ $('#app').innerHTML=view==='agenda'?vAgenda():view==='painel'?vPainel():view==='faltas'?vFaltas():view==='registro'?vRegistro():view==='chamada'?vChamada():view==='turmas'?vTurmas():view==='alunos'?vAlunos():view==='inscricoes'?vInscricoes():view==='cadastro'?vCadastro():view==='usuarios'?vUsuarios():view==='relatorio'?vRelatorio():view==='auditoria'?vAuditoria():view==='backup'?vBackup():view==='frequentes'?vFrequentes():view==='financeiro'?vFinanceiro():vAvisos();
  if(ehProf()){if(view==='agenda')marcaAulasVistas();else if(!(view==='chamada'&&selA)){const f=faixaAulasProf();if(f)$('#app').insertAdjacentHTML('afterbegin',f)}}
  else if(podeInscr()&&view!=='inscricoes'&&!(view==='chamada'&&selA)){const f=faixaIns();if(f)$('#app').insertAdjacentHTML('afterbegin',f)}
  const gv=grupoDe(view);if(gv){sub=view;subG[gv[0]]=view}
@@ -1302,14 +1294,6 @@ $('#app').addEventListener('click',async e=>{
  if(r){const id=r.dataset.a;work.has(id)?work.delete(id):work.add(id);r.setAttribute('aria-pressed',work.has(id));updCount();return}
   const vf=e.target.closest('[data-vf]');
  if(vf){expF=!expF;render();return}
- const vp=e.target.closest('[data-vp]');
- if(vp){expP=!expP;render();return}
- const etp=e.target.closest('[data-edit-turmas-prof]');
- if(etp){if(!ehGestor())return;editTurmasProf=etp.dataset.editTurmasProf;opP.add(editTurmasProf);render();return}
- const ctp=e.target.closest('[data-cancel-turmas-prof]');
- if(ctp){editTurmasProf='';render();return}
- const stp=e.target.closest('[data-save-turmas-prof]');
- if(stp){if(!ehGestor())return;const id=stp.dataset.saveTurmasProf,box=stp.closest('[data-turmas-prof-editor]'),p=alunoDe(id);if(!p||!box)return;p.a.turmasProfessor=[...new Set([...box.querySelectorAll('input[data-turma-professor]:checked')].map(x=>x.value).filter(x=>TV().some(t=>t.id===x)))];editTurmasProf='';save();toast('Turmas atribuídas atualizadas');render();return}
   const vt=e.target.closest('[data-vt]');
  if(vt){const id=vt.dataset.vt;expT.has(id)?expT.delete(id):expT.add(id);render();return}
  const fa=e.target.closest('[data-fa],[data-fe]');
@@ -1345,7 +1329,7 @@ $('#app').addEventListener('click',async e=>{
    editA='';save();toast(msg)}
   else if(D.edno)editA='';
   else if(D.edt){if(ehProf()||!tOk(D.edt))return;editT=D.edt}
-  else if(D.etok){if(ehProf()||!tOk(D.etok))return;const t=turma(D.etok),n=(ehGestor()?$('#etn').value.trim():turma(D.etok).nome);if(!n){toast('Informe o nome da turma');return}const cargos={};document.querySelectorAll('#app [data-cargo-person]:checked').forEach(x=>{(cargos[x.dataset.cargoPerson]||(cargos[x.dataset.cargoPerson]=[])).push(x.value)});t.cargos=cargos;t.exigeResp=$('#etr').checked;t.semProf=$('#etsp').checked;if(t.semProf)t.alunos.forEach(a=>{a.professor=false;a.titulo=''});t.nome=n;editT='';save();toast('Turma atualizada')}
+  else if(D.etok){if(ehProf()||!tOk(D.etok))return;const t=turma(D.etok),n=(ehGestor()?$('#etn').value.trim():turma(D.etok).nome);if(!n){toast('Informe o nome da turma');return}const cargos={};document.querySelectorAll('#app [data-cargo-person]:checked').forEach(x=>{(cargos[x.dataset.cargoPerson]||(cargos[x.dataset.cargoPerson]=[])).push(x.value)});sincronizaProfessoresTurma(t,cargos);t.cargos=cargos;t.exigeResp=$('#etr').checked;t.semProf=$('#etsp').checked;if(t.semProf)t.alunos.forEach(a=>{a.professor=false;a.titulo=''});t.nome=n;editT='';save();toast('Turma atualizada')}
   else editT='';
   render();return}
  const ev=e.target.closest('[data-ev],[data-evok],[data-evno]');
@@ -1399,7 +1383,6 @@ $('#app').addEventListener('click',async e=>{
 $('#app').addEventListener('change',async e=>{
   if(e.target.id==='agendaCsvFile'){const f=e.target.files&&e.target.files[0];if(f)await lerArquivoAgenda(f);e.target.value='';return}
  if(e.target.id==='filtro-alunos-turma'){filtroAlunosTurma=e.target.value;render();return}
- if(e.target.id==='filtro-professores-turma'){filtroProfessoresTurma=e.target.value;render();return}
  if(e.target.id==='rf'){regF=e.target.value;render()}
  if(e.target.id==='eup'){const l=e.target.value==='lider'||e.target.value==='secretario';$('#eutw').hidden=!l}
  if(e.target.id==='as'){const tt=turma(e.target.value);$('#afw').hidden=!tt;$('#rsp').hidden=!(tt&&tt.exigeResp);$('#apw').hidden=!!(tt&&tt.semProf);$('#atw').hidden=!!(tt&&tt.semProf);$('#abw').hidden=semBat(tt)}
