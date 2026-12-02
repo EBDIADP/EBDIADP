@@ -21,6 +21,11 @@ as $function$
     from public.turmas x
     cross join lateral jsonb_array_elements(case when jsonb_typeof(x.dados->'alunos')='array' then x.dados->'alunos' else '[]'::jsonb end) a
     where coalesce((a->>'arq')::boolean,false)=false and coalesce((a->>'ativo')::boolean,true)
+  ), integrantes as (
+    select a->>'id' as id,
+           (case when coalesce(a->>'titulo','') not in ('','Membro') then (a->>'titulo')||' ' else '' end)||(a->>'nome') as nome
+    from public.turmas x
+    cross join lateral jsonb_array_elements(case when jsonb_typeof(x.dados->'alunos')='array' then x.dados->'alunos' else '[]'::jsonb end) a
   )
   select jsonb_build_object(
     'turmas', coalesce((
@@ -31,6 +36,14 @@ as $function$
         'lider2', (select p.nome from pessoas p where p.id = t.dados->>'lider2' limit 1),
         'sec1',   (select p.nome from pessoas p where p.id = t.dados->>'sec1' limit 1),
         'sec2',   (select p.nome from pessoas p where p.id = t.dados->>'sec2' limit 1),
+        'cargos', coalesce((
+          select jsonb_object_agg(c.key, coalesce((
+            select jsonb_agg(distinct i.nome order by i.nome)
+            from jsonb_array_elements_text(case when jsonb_typeof(c.value)='array' then c.value else '[]'::jsonb end) as selecionado(id)
+            join integrantes i on i.id = selecionado.id
+          ),'[]'::jsonb))
+          from jsonb_each(case when jsonb_typeof(t.dados->'cargos')='object' then t.dados->'cargos' else '{}'::jsonb end) c
+        ),'{}'::jsonb),
         'professores', coalesce((
           select jsonb_agg(distinct p.nome order by p.nome)
           from pessoas p

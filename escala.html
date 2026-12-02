@@ -138,10 +138,19 @@ function escalaSuperintendencia(){
  const cards=escala.map(([dia,nome],i)=>'<article class="dom"><header><b>'+dia+'</b></header><article class="aula" style="--c:var(--c'+(i%6)+')"><div><b>'+esc(nome)+'</b></div></article></article>').join('');
  return '<div class="card"><div class="cal-head"><h2>Escala Superintendência</h2></div><div class="doms">'+cards+'</div></div>';
 }
+const CARGOS_ORGANOGRAMA={
+ 'Escolhidas':[['coord-regional','Coordenação regional'],['lideres','Líderes'],['regentes','Regentes'],['tesouraria','Tesouraria'],['secretaria','Secretaria'],['professoras-ebd','Coordenação de professoras da EBD'],['intercessao','Coordenação de intercessão']],
+ 'Carvalhos da Justiça':[['coord-geral','Coordenação geral'],['lideres','Líderes'],['regencia','Coordenação de regência'],['secretaria','Secretaria'],['tesouraria','Tesouraria'],['professores-ebd','Professores da EBD']],
+ 'Bereanos':[['coordenacao','Coordenação'],['lideres-aux','Líderes auxiliares'],['regencia','Coordenação de regência'],['regentes','Regentes'],['secretaria','Secretaria'],['professores-ebd','Professores da EBD']],
+ 'Chamados por Deus':[['coordenacao','Coordenação'],['lideres','Líderes'],['conselho','Conselho'],['tesouraria','Tesouraria'],['regencia','Coordenação de regência'],['professores-ebd','Professores da EBD']],
+ 'Desbravadores':[['lideres-coord','Líderes coordenadores'],['projetos','Coordenação de projetos'],['lideres','Líderes'],['regentes','Regentes'],['tesouraria','Tesouraria'],['professor-ebd','Professor(a) da EBD']]
+};
+const chaveTurmaPublica=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function cargosOrganograma(t){const n=chaveTurmaPublica(t.nome),k=Object.keys(CARGOS_ORGANOGRAMA).find(x=>chaveTurmaPublica(x)===n);return k?CARGOS_ORGANOGRAMA[k]:[]}
 function organograma(){
- const dd=(l,v)=>'<div><dt>'+l+'</dt><dd>'+(v?esc(v):'<span class="nd">A definir</span>')+'</dd></div>';
- const nos=D.turmas.map(t=>'<li><div class="node" style="--c:'+cor(t.id)+'"><h3>'+esc(t.nome)+'</h3><dl>'+dd('Líder',t.lider1)+(t.lider2?dd('2º líder',t.lider2):'')+dd('Secretário(a)',t.sec1)+(t.sec2?dd('2º secretário(a)',t.sec2):'')
-  +(t.professores.length?'<div><dt>Professores</dt><dd>'+t.professores.map(esc).join('<br>')+'</dd></div>':'')+'</dl></div></li>').join('');
+ const dd=(l,v)=>'<div><dt>'+esc(l)+'</dt><dd>'+(v?esc(v):'<span class="nd">A definir</span>')+'</dd></div>';
+ const nos=D.turmas.map(t=>{const cargos=t.cargos&&typeof t.cargos==='object'?t.cargos:{},funcoes=cargosOrganograma(t).map(([k,l])=>dd(l,Array.isArray(cargos[k])?cargos[k].join(', '):'')).join('');return '<li><div class="node" style="--c:'+cor(t.id)+'"><h3>'+esc(t.nome)+'</h3><dl>'+funcoes
+  +(t.professores.length?'<div><dt>Professores das aulas</dt><dd>'+t.professores.map(esc).join('<br>')+'</dd></div>':'')+'</dl></div></li>'}).join('');
  return '<div class="card"><div class="treewrap"><div class="tree" style="--n:'+D.turmas.length+'"><ul><li><div class="node root"><b>Escola Bíblica Dominical</b><small>EBD IADP</small></div><ul>'+nos+'</ul></li></ul></div></div></div>';
 }
 function draw(){
