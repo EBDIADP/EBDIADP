@@ -149,8 +149,7 @@ const chaveTurmaPublica=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036
 function cargosOrganograma(t){const n=chaveTurmaPublica(t.nome),k=Object.keys(CARGOS_ORGANOGRAMA).find(x=>chaveTurmaPublica(x)===n);return k?CARGOS_ORGANOGRAMA[k]:[]}
 function organograma(){
  const dd=(l,v)=>'<div><dt>'+esc(l)+'</dt><dd>'+(v?esc(v):'<span class="nd">A definir</span>')+'</dd></div>';
- const nos=D.turmas.map(t=>{const cargos=t.cargos&&typeof t.cargos==='object'?t.cargos:{},funcoes=cargosOrganograma(t).map(([k,l])=>dd(l,Array.isArray(cargos[k])?cargos[k].join(', '):'')).join('');return '<li><div class="node" style="--c:'+cor(t.id)+'"><h3>'+esc(t.nome)+'</h3><dl>'+funcoes
-  +(t.professores.length?'<div><dt>Professores das aulas</dt><dd>'+t.professores.map(esc).join('<br>')+'</dd></div>':'')+'</dl></div></li>'}).join('');
+ const nos=D.turmas.map(t=>{const cargos=t.cargos&&typeof t.cargos==='object'?t.cargos:{},funcoes=cargosOrganograma(t).map(([k,l])=>dd(l,Array.isArray(cargos[k])?cargos[k].join(', '):'')).join('');return '<li><div class="node" style="--c:'+cor(t.id)+'"><h3>'+esc(t.nome)+'</h3><dl>'+funcoes+'</dl></div></li>'}).join('');
  return '<div class="card"><div class="treewrap"><div class="tree" style="--n:'+D.turmas.length+'"><ul><li><div class="node root"><b>Escola Bíblica Dominical</b><small>EBD IADP</small></div><ul>'+nos+'</ul></li></ul></div></div></div>';
 }
 function draw(){
