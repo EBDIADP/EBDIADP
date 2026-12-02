@@ -873,14 +873,29 @@ function vRegistro(){
 }
 
 function edUi(a){const tt=S.turmas.find(x=>x.alunos.some(y=>y.id===a.id));return '<div class="item">'+(ehGestor()&&S.turmas.length>1?'<label for="eat" style="margin-top:0">Turma</label><select id="eat">'+opts(tt?tt.id:'')+'</select>':'')+(tt&&tt.semProf?'':'<label for="et" style="margin-top:0">Título</label><select id="et">'+tOptsReq(a.titulo||'')+'</select>')+'<label for="en"'+(tt&&tt.semProf?' style="margin-top:0"':'')+'>Nome</label><input id="en" value="'+esc(a.nome)+'"><label for="ed">Data de nascimento</label><input id="ed" type="date" value="'+esc(a.nasc||'')+'">'+(semBat(tt)?'':'<label for="eb">Batizado?</label><select id="eb">'+bOptsReq(a.batizado||'')+'</select>')+(tt&&tt.exigeResp?'<label for="er">Responsável pelo aluno</label><input id="er" value="'+esc(a.resp||'')+'">':'')+(tt&&tt.semProf?'':'<label class="chkl"><input type="checkbox" id="ep"'+(a.professor?' checked':'')+'>Também é professor(a)</label>')+'<div class="acts"><button class="btn" style="margin-top:0" data-edok="'+a.id+'">Salvar</button><button class="tg" data-edno="1">Cancelar</button></div></div>'}
-const CARGOS=[['Primeiro(a) líder','lider1','el1'],['Segundo(a) líder','lider2','el2'],['Primeiro(a) secretário(a)','sec1','es1'],['Segundo(a) secretário(a)','sec2','es2']];
-const pessoaT=(t,k)=>{const x=S.turmas.find(u=>u.alunos.some(a=>a.id===t[k]));if(!x)return '';const a=x.alunos.find(a=>a.id===t[k]);return esc(nm(a))+(x.id!==t.id?' ('+esc(x.nome)+')':'')};
+const CARGOS_TURMA={
+ 'Escolhidas':[['coord-regional','Coordenação regional'],['lideres','Líderes'],['regentes','Regentes'],['tesouraria','Tesouraria'],['secretaria','Secretaria'],['professoras-ebd','Coordenação de professoras da EBD'],['intercessao','Coordenação de intercessão']],
+ 'Carvalhos da Justiça':[['coord-geral','Coordenação geral'],['lideres','Líderes'],['regencia','Coordenação de regência'],['secretaria','Secretaria'],['tesouraria','Tesouraria'],['professores-ebd','Professores da EBD']],
+ 'Bereanos':[['coordenacao','Coordenação'],['lideres-aux','Líderes auxiliares'],['regencia','Coordenação de regência'],['regentes','Regentes'],['secretaria','Secretaria'],['professores-ebd','Professores da EBD']],
+ 'Chamados por Deus':[['coordenacao','Coordenação'],['lideres','Líderes'],['conselho','Conselho'],['tesouraria','Tesouraria'],['regencia','Coordenação de regência'],['professores-ebd','Professores da EBD']],
+ 'Desbravadores':[['lideres-coord','Líderes coordenadores'],['projetos','Coordenação de projetos'],['lideres','Líderes'],['regentes','Regentes'],['tesouraria','Tesouraria'],['professor-ebd','Professor(a) da EBD']]
+};
+const chaveTurma=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function cargosDaTurma(t){const n=chaveTurma(t.nome);return CARGOS_TURMA[Object.keys(CARGOS_TURMA).find(k=>chaveTurma(k)===n)]||[]}
+function preparaCargosTurma(t){
+ if(!t.cargos||typeof t.cargos!=='object')t.cargos={};
+ const defs=cargosDaTurma(t),lider=defs.find(([k])=>k.startsWith('lider')),secretaria=defs.find(([k])=>k==='secretaria');
+ if(lider){const atuais=Array.isArray(t.cargos[lider[0]])?[...t.cargos[lider[0]]]:[];['lider1','lider2'].forEach(k=>{if(t[k]&&!atuais.includes(t[k]))atuais.push(t[k])});t.cargos[lider[0]]=atuais}
+ if(secretaria){const atuais=Array.isArray(t.cargos.secretaria)?[...t.cargos.secretaria]:[];['sec1','sec2'].forEach(k=>{if(t[k]&&!atuais.includes(t[k]))atuais.push(t[k])});t.cargos.secretaria=atuais}
+ ['lider1','lider2','sec1','sec2'].forEach(k=>delete t[k]);defs.forEach(([k])=>{if(!Array.isArray(t.cargos[k]))t.cargos[k]=[]});
+}
+function pessoasDoCargo(t,k){return (t.cargos&&Array.isArray(t.cargos[k])?t.cargos[k]:[]).map(id=>{const x=S.turmas.find(u=>u.alunos.some(a=>a.id===id)),a=x&&x.alunos.find(a=>a.id===id);return a?nm(a)+(x.id!==t.id?' ('+x.nome+')':''):''}).filter(Boolean)}
 function cargosSel(t){
- const op=(a,k)=>'<option value="'+a.id+'"'+(a.id===t[k]?' selected':'')+'>'+esc(nm(a))+'</option>';
- return CARGOS.map(([l,k,i])=>{
-  return '<label for="'+i+'">'+l+'</label><select id="'+i+'"><option value="">Não definido</option>'
-   +S.turmas.map(x=>{const L=x.alunos.filter(a=>!a.arq&&(!ehEquipe()||tOk(x.id)||CARGOS.some(([,kk])=>t[kk]===a.id)));return L.length?'<optgroup label="'+esc(x.nome)+'">'+L.map(a=>op(a,k)).join('')+'</optgroup>':''}).join('')+'</select>'}).join('')
-  +'<p class="sub">Líderes e secretários podem ser qualquer aluno cadastrado, de qualquer turma.</p>'}
+ const defs=cargosDaTurma(t);preparaCargosTurma(t);
+ return defs.map(([k,label])=>{
+  const atuais=t.cargos[k]||[],nome=pessoasDoCargo(t,k),opcoes=S.turmas.map(x=>{const L=x.alunos.filter(a=>!a.arq&&(!ehEquipe()||tOk(x.id)||atuais.includes(a.id)));return L.length?'<div class="sub" style="margin:8px 0 4px;font-weight:600">'+esc(x.nome)+'</div>'+L.map(a=>'<label class="chkl"><input type="checkbox" data-cargo-person="'+esc(k)+'" value="'+esc(a.id)+'"'+(atuais.includes(a.id)?' checked':'')+'> '+esc(nm(a))+'</label>').join(''):''}).join('');
+  return '<details class="item" style="padding:10px 12px"><summary style="cursor:pointer"><b>'+esc(label)+'</b><span class="sub" style="display:block">'+(nome.length?nome.map(esc).join(', '):'Ninguém selecionado')+'</span></summary><div style="margin-top:8px">'+(opcoes||'<span class="sub">Cadastre alunos para selecionar.</span>')+'</div></details>'
+ }).join('')+'<p class="sub">Abra cada função e marque uma ou mais pessoas cadastradas. A pessoa pode estar em outra turma.</p>'}
 function edUiT(t){return '<div class="item"><label for="etn" style="margin-top:0">Nome da turma</label><input id="etn" value="'+esc(t.nome)+'"'+(ehGestor()?'':' disabled')+'><label class="chkl"><input type="checkbox" id="etr"'+(t.exigeResp?' checked':'')+'>Exige responsável no cadastro dos alunos</label><label class="chkl"><input type="checkbox" id="etsp"'+(t.semProf?' checked':'')+'>Sem título nem marcação de professor(a) nos alunos</label>'+cargosSel(t)+'<div class="acts"><button class="btn" style="margin-top:0" data-etok="'+t.id+'">Salvar</button><button class="tg" data-etno="1">Cancelar</button></div></div>'}
 function delUi(a,extra){return delA===a.id?'<span class="acts" style="margin:0"><span class="sub">Excluir de vez?</span><button class="tg bad" data-delaok="'+a.id+'">Confirmar</button><button class="tg" data-delano="1">Cancelar</button></span>':'<details class="more"><summary aria-label="Mais opções">⋯</summary><div class="menu">'+extra+'<button class="tg" data-eda="'+a.id+'">Editar</button><button class="tg bad" data-dela="'+a.id+'">Excluir</button></div></details>'}
 function acomp(a,t){
@@ -933,7 +948,7 @@ function totalCard(){
 function vTurmas(){
  return '<h2>Turmas</h2><p class="sub">'+(ehEquipe()?(minhaT()?'Você vê e gerencia apenas a sua turma.':semTurma):'Para cadastrar turmas e alunos, use a aba Cadastro. Para gerenciar os alunos, use a aba Alunos.')+'</p>'+totalCard()
  +'<div class="list">'+(TV().length?TV().map(t=>{const vis=t.alunos.filter(a=>!a.arq),at=ativos(t).length,ar=t.alunos.length-vis.length;
-  if(editT===t.id)return edUiT(t);return '<div class="item"><b>'+esc(t.nome)+'</b>'+CARGOS.map(([l,k])=>'<div class="sub">'+l+': '+(pessoaT(t,k)||'não definido')+'</div>').join('')+(t.exigeResp?'<div class="sub">Exige responsável no cadastro dos alunos</div>':'')+'<div class="sub">'+at+' ativo(s) · '+(vis.length-at)+' inativo(s) · '+ar+' arquivado(s)</div>'+(delT===t.id?'<div class="acts"><span class="sub">Excluir esta turma apaga '+t.alunos.length+' aluno(s), '+Object.keys(S.pres).filter(k=>k.endsWith('|'+t.id)).length+' chamada(s) salva(s) e as aulas agendadas dela.</span><button class="tg bad" data-deltok="'+t.id+'">Confirmar exclusão</button><button class="tg" data-deltno="1">Cancelar</button></div>':'<div class="acts" style="justify-content:flex-end"><details class="more"><summary aria-label="Mais opções">⋯</summary><div class="menu"><button class="tg" data-edt="'+t.id+'">Editar</button>'+(ehGestor()?'<button class="tg bad" data-delt="'+t.id+'">Excluir</button>':'')+'</div></details></div>')+'</div>'}).join(''):'<div class="item sub">Nenhuma turma cadastrada.</div>')+'</div>'
+  if(editT===t.id)return edUiT(t);preparaCargosTurma(t);return '<div class="item"><b>'+esc(t.nome)+'</b>'+cargosDaTurma(t).map(([k,l])=>'<div class="sub"><b>'+esc(l)+':</b> '+(pessoasDoCargo(t,k).map(esc).join(', ')||'não definido')+'</div>').join('')+(t.exigeResp?'<div class="sub">Exige responsável no cadastro dos alunos</div>':'')+'<div class="sub">'+at+' ativo(s) · '+(vis.length-at)+' inativo(s) · '+ar+' arquivado(s)</div>'+(delT===t.id?'<div class="acts"><span class="sub">Excluir esta turma apaga '+t.alunos.length+' aluno(s), '+Object.keys(S.pres).filter(k=>k.endsWith('|'+t.id)).length+' chamada(s) salva(s) e as aulas agendadas dela.</span><button class="tg bad" data-deltok="'+t.id+'">Confirmar exclusão</button><button class="tg" data-deltno="1">Cancelar</button></div>':'<div class="acts" style="justify-content:flex-end"><details class="more"><summary aria-label="Mais opções">⋯</summary><div class="menu"><button class="tg" data-edt="'+t.id+'">Editar</button>'+(ehGestor()?'<button class="tg bad" data-delt="'+t.id+'">Excluir</button>':'')+'</div></details></div>')+'</div>'}).join(''):'<div class="item sub">Nenhuma turma cadastrada.</div>')+'</div>'
  ;
 }
 
@@ -1330,7 +1345,7 @@ $('#app').addEventListener('click',async e=>{
    editA='';save();toast(msg)}
   else if(D.edno)editA='';
   else if(D.edt){if(ehProf()||!tOk(D.edt))return;editT=D.edt}
-  else if(D.etok){if(ehProf()||!tOk(D.etok))return;const t=turma(D.etok),n=(ehGestor()?$('#etn').value.trim():turma(D.etok).nome);if(!n){toast('Informe o nome da turma');return}const l1=$('#el1').value,l2=$('#el2').value,s1=$('#es1').value,s2=$('#es2').value;if(l1&&l1===l2){toast('A mesma pessoa não pode ser primeiro(a) e segundo(a) líder');return}if(s1&&s1===s2){toast('A mesma pessoa não pode ser primeiro(a) e segundo(a) secretário(a)');return}t.lider1=l1;t.lider2=l2;t.sec1=s1;t.sec2=s2;t.exigeResp=$('#etr').checked;t.semProf=$('#etsp').checked;if(t.semProf)t.alunos.forEach(a=>{a.professor=false;a.titulo=''});t.nome=n;editT='';save();toast('Turma atualizada')}
+  else if(D.etok){if(ehProf()||!tOk(D.etok))return;const t=turma(D.etok),n=(ehGestor()?$('#etn').value.trim():turma(D.etok).nome);if(!n){toast('Informe o nome da turma');return}const cargos={};document.querySelectorAll('#app [data-cargo-person]:checked').forEach(x=>{(cargos[x.dataset.cargoPerson]||(cargos[x.dataset.cargoPerson]=[])).push(x.value)});t.cargos=cargos;t.exigeResp=$('#etr').checked;t.semProf=$('#etsp').checked;if(t.semProf)t.alunos.forEach(a=>{a.professor=false;a.titulo=''});t.nome=n;editT='';save();toast('Turma atualizada')}
   else editT='';
   render();return}
  const ev=e.target.closest('[data-ev],[data-evok],[data-evno]');
